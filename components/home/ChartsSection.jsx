@@ -92,6 +92,21 @@ function barSecondary(d) {
   return `${d.value} · ${pct2(d.pct)}%`;
 }
 
+/** Keep the figure on the bar line: inside a long fill, or as a chip after a short one. */
+function barLabelFits(pct, text) {
+  const n = String(text || "").length;
+  return Number(pct) >= Math.min(70, 22 + n * 2.1);
+}
+
+function BarValueChip({ text }) {
+  return (
+    <span className="bar-value-chip">
+      <span className="bar-value-pip" aria-hidden />
+      {text}
+    </span>
+  );
+}
+
 function ChartFloatTip({ tip }) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -165,22 +180,24 @@ function BarChart({ rows }) {
       {rows.map((d) => {
         const secondary = barSecondary(d);
         const hoverFull = `${d.name}\n${secondary}`;
+        const inside = barLabelFits(d.pct, secondary);
         return (
           <div key={d.name} className="bar-row">
             <div className="bar-country">{d.flag}</div>
             <div
-              className="bar-track"
+              className={`bar-track${inside ? "" : " is-compact"}`}
               onPointerEnter={(e) => moveTip(e, hoverFull)}
               onPointerMove={(e) => moveTip(e, hoverFull)}
               onPointerLeave={clearTip}
             >
               <div
-                className="bar-fill"
+                className={`bar-fill${inside ? "" : " is-stub"}`}
                 style={{ width: "0%", background: d.color, color: "white" }}
                 data-w={`${d.pct}%`}
               >
-                <span className="bar-label">{secondary}</span>
+                {inside ? <span className="bar-label">{secondary}</span> : null}
               </div>
+              {inside ? null : <BarValueChip text={secondary} />}
             </div>
             <div className="bar-name-full">{d.name}</div>
           </div>
@@ -260,6 +277,8 @@ function AgFoodImportBars() {
       <ChartFloatTip tip={hoverTip} />
       {AG_FOOD_IMPORTS.map((row) => {
         const pct = (row.billions / maxB) * 100;
+        const valueText = `${row.billions}B`;
+        const inside = barLabelFits(pct, valueText);
         const hoverFull = [
           "Nepal's Major Agricultural Food Imports",
           "Fiscal Year 2080/81 (2024-2025)",
@@ -272,18 +291,19 @@ function AgFoodImportBars() {
               {row.emoji}
             </div>
             <div
-              className="ag-food-bar-track"
+              className={`ag-food-bar-track${inside ? "" : " is-compact"}`}
               onPointerEnter={(e) => moveTip(e, hoverFull)}
               onPointerMove={(e) => moveTip(e, hoverFull)}
               onPointerLeave={clearTip}
             >
               <div
-                className="ag-food-bar-fill"
+                className={`ag-food-bar-fill${inside ? "" : " is-stub"}`}
                 style={{ width: "0%", background: row.color }}
                 data-w={`${pct}%`}
               >
-                <span className="ag-food-bar-text">{row.billions}B</span>
+                {inside ? <span className="ag-food-bar-text">{valueText}</span> : null}
               </div>
+              {inside ? null : <BarValueChip text={valueText} />}
             </div>
             <div className="ag-food-bar-name">{row.name}</div>
           </div>

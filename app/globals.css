@@ -1024,14 +1024,36 @@ nav {
 .bar-chart {display:flex;flex-direction:column;gap:12px;min-width:0}
 .bar-row {display:flex;align-items:center;gap:12px;min-width:0}
 .bar-country {width:34px;flex-shrink:0;font-size:20px;text-align:center}
-.bar-track {flex:1.15 1 0;min-width:0;height:34px;background:rgba(255,255,255,0.05);border-radius:var(--r-sm);overflow:hidden;cursor:pointer}
+.bar-track {
+  flex:1.15 1 0;min-width:0;height:34px;
+  background:rgba(255,255,255,0.05);border-radius:var(--r-sm);
+  display:flex;align-items:center;overflow:hidden;cursor:pointer;
+}
 .bar-fill {
-  height:100%;display:flex;align-items:center;padding:0 12px;
+  height:100%;display:flex;align-items:center;justify-content:flex-end;
+  padding:0 12px;flex:0 0 auto;max-width:100%;
   font-size:12px;font-weight:700;border-radius:var(--r-sm);
   transition:width 1.5s cubic-bezier(0.34,1.56,0.64,1);
-  gap:8px;white-space:nowrap;overflow:hidden;color:#fff;
+  gap:8px;white-space:nowrap;overflow:hidden;color:#fff;box-sizing:border-box;
 }
-.bar-label {opacity:0.95;font-size:12px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.bar-fill.is-stub {padding:0;min-width:10px;border-radius:8px 2px 2px 8px}
+.bar-label {opacity:0.95;font-size:12px;font-weight:600;min-width:0;white-space:nowrap}
+.bar-value-chip {
+  display:inline-flex;align-items:center;gap:6px;flex:0 1 auto;min-width:0;
+  margin:0 8px;padding:3px 10px 3px 7px;border-radius:999px;
+  background:linear-gradient(90deg,rgba(18,18,32,0.88),rgba(7,7,14,0.72));
+  border:1px solid rgba(251,191,36,0.38);
+  color:var(--gold);
+  font-family:'JetBrains Mono',ui-monospace,monospace;
+  font-size:11px;font-weight:600;letter-spacing:0.02em;line-height:1;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  box-shadow:0 0 14px rgba(251,191,36,0.14), inset 0 0 8px rgba(167,139,250,0.12);
+}
+.bar-value-pip {
+  width:7px;height:7px;border-radius:50%;flex-shrink:0;
+  background:var(--gold);
+  box-shadow:0 0 8px rgba(251,191,36,0.85);
+}
 .bar-name-full {
   flex:1 1 0;min-width:0;font-size:12px;font-weight:600;color:var(--t1);
   line-height:1.35;overflow-wrap:anywhere;
@@ -1099,20 +1121,22 @@ nav {
 .ag-food-bar-track {
   flex:1 1 0;min-width:0;height:42px;background:rgba(255,255,255,0.07);
   border-radius:9999px;padding:4px;overflow:hidden;cursor:pointer;
+  display:flex;align-items:center;
 }
 .ag-food-bar-name {
   flex:1.25 1 0;min-width:0;font-size:13px;font-weight:600;color:var(--t1);
   line-height:1.35;overflow-wrap:anywhere;
 }
 .ag-food-bar-fill {
-  height:100%;min-height:34px;display:flex;align-items:center;
-  padding:0 16px;border-radius:9999px;max-width:100%;
+  height:100%;min-height:34px;display:flex;align-items:center;justify-content:flex-end;
+  padding:0 16px;border-radius:9999px;max-width:100%;flex:0 0 auto;
   transition:width 1.35s cubic-bezier(0.34,1.56,0.64,1);
   box-sizing:border-box;
 }
+.ag-food-bar-fill.is-stub {padding:0;min-width:12px;border-radius:9999px 4px 4px 9999px}
 .ag-food-bar-text {
   font-size:clamp(11px,1.35vw,13px);font-weight:700;color:#fff;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;
+  white-space:nowrap;min-width:0;
   text-shadow:0 1px 2px rgba(0,0,0,0.35);
 }
 /* Companion card beside “Annual import bill by product” */
