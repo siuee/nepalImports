@@ -356,6 +356,159 @@ nav {
   background:rgba(139,92,246,0.04);border:1px solid rgba(167,139,250,0.15);
   border-radius:var(--r-lg);overflow:hidden;padding:24px 20px 16px;
 }
+.nepal-geo-map {
+  width:100%;
+}
+.nepal-geo-map svg {
+  filter:drop-shadow(0 12px 36px rgba(124,58,237,0.18));
+}
+.nepal-geo-viewport {
+  position:relative;
+  outline:none;
+  touch-action:pan-y;
+  border-radius:16px;
+  box-shadow:inset 0 0 0 1px rgba(167,139,250,0.12);
+}
+.nepal-geo-viewport.is-zoomed {
+  cursor:grab;
+  touch-action:none;
+}
+.nepal-geo-viewport.is-zoomed:active {
+  cursor:grabbing;
+}
+.nepal-geo-viewport:focus-visible {
+  box-shadow:0 0 0 2px rgba(251,191,36,0.55);
+}
+.map-lens {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  margin:0 auto 16px;
+  width:fit-content;
+  max-width:100%;
+  padding:8px 10px 8px 16px;
+  background:linear-gradient(90deg,rgba(18,18,32,0.92),rgba(7,7,14,0.86));
+  border:1px solid rgba(167,139,250,0.28);
+  border-radius:999px;
+  box-shadow:
+    0 0 0 1px rgba(251,191,36,0.08),
+    0 12px 32px rgba(0,0,0,0.28),
+    0 0 24px rgba(124,58,237,0.18);
+  backdrop-filter:blur(14px);
+  position:relative;
+}
+.map-lens::before {
+  content:'';
+  position:absolute;
+  left:72px;
+  right:18px;
+  top:50%;
+  height:1px;
+  transform:translateY(-50%);
+  background:linear-gradient(90deg,transparent,rgba(167,139,250,0.4),rgba(251,191,36,0.32),transparent);
+  pointer-events:none;
+}
+.map-lens-kicker {
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;
+  font-weight:600;
+  letter-spacing:2.6px;
+  text-transform:uppercase;
+  color:var(--gold);
+  position:relative;
+  z-index:1;
+  padding-right:6px;
+}
+.map-lens-btn {
+  position:relative;
+  z-index:1;
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  border:1px solid rgba(167,139,250,0.32);
+  background:rgba(139,92,246,0.12);
+  color:var(--purple);
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+  transition:all 0.2s;
+  flex-shrink:0;
+}
+.map-lens-btn svg {width:19px;height:19px}
+.map-lens-btn:hover:not(:disabled) {
+  background:var(--violet);
+  border-color:transparent;
+  color:#fff;
+  box-shadow:0 0 16px rgba(124,58,237,0.45);
+  transform:scale(1.05);
+}
+.map-lens-btn:disabled {
+  opacity:0.38;
+  cursor:not-allowed;
+}
+.map-lens-level {
+  position:relative;
+  z-index:1;
+  min-width:52px;
+  height:42px;
+  padding:0 8px;
+  border-radius:999px;
+  display:grid;
+  place-items:center;
+  font-family:'JetBrains Mono',monospace;
+  font-size:12px;
+  font-weight:600;
+  letter-spacing:0.2px;
+  color:var(--t1);
+  background:
+    radial-gradient(circle at 50% 50%,rgba(124,58,237,0.28),rgba(7,7,14,0.5) 70%),
+    rgba(18,18,32,0.9);
+  border:1px solid rgba(251,191,36,0.35);
+  box-shadow:inset 0 0 10px rgba(167,139,250,0.2),0 0 14px rgba(251,191,36,0.12);
+}
+.map-lens-reset {
+  width:auto;
+  height:42px;
+  min-width:42px;
+  padding:0 12px 0 10px;
+  border-radius:999px;
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  gap:6px;
+}
+.map-lens-reset-label {
+  font-family:'JetBrains Mono',monospace;
+  font-size:9px;
+  font-weight:600;
+  letter-spacing:1.2px;
+  text-transform:uppercase;
+  line-height:1;
+}
+.map-lens-reset:not(.is-home) {
+  color:var(--gold);
+  border-color:rgba(251,191,36,0.4);
+  background:rgba(251,191,36,0.1);
+}
+.map-lens-reset:not(.is-home):hover:not(:disabled) {
+  background:var(--gold);
+  color:#1a1408;
+  box-shadow:0 0 16px rgba(251,191,36,0.4);
+}
+.nepal-geo-map [role="tooltip"] {
+  background:rgba(7,7,14,0.97) !important;
+  border:1px solid rgba(167,139,250,0.3) !important;
+  border-radius:var(--r) !important;
+  padding:14px 18px !important;
+  min-width:180px !important;
+  box-shadow:0 0 30px rgba(124,58,237,0.2) !important;
+  font-family:'Inter',system-ui,sans-serif !important;
+}
+.nepal-geo-map [role="button"]:focus-visible path {
+  stroke:var(--gold) !important;
+  stroke-width:2.2 !important;
+}
 .map-hint {
   font-size:11px;font-weight:600;letter-spacing:3px;
   text-transform:uppercase;color:var(--purple);text-align:center;
@@ -1343,7 +1496,13 @@ footer {
   .section,.map-section,.opp-section,.market-section {padding:64px 20px}
   .chart-section {padding:64px 24px}
   .map-container {grid-template-columns:1fr}
-  .counter-grid {grid-template-columns:1fr 1fr}
+  .map-lens {
+    flex-wrap:wrap;
+    border-radius:24px;
+    padding:8px 10px;
+    gap:8px;
+  }
+  .map-lens::before {display:none}
   .charts-grid {grid-template-columns:minmax(0, 1fr)}
   .opp-grid {grid-template-columns:1fr 1fr}
   footer {grid-template-columns:1fr 1fr;padding:40px 20px}
