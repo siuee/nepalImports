@@ -513,41 +513,18 @@ export function ProductDetailTabs({ product: p, guide }) {
           ) : null}
           <div className="video-section">
             <div className="video-section-title">Video tutorials</div>
-            {guide.videos.map((v) => (
-              <div key={v.id} className="video-card">
-                <div className="video-embed">
-                  <iframe
-                    src={`https://www.youtube.com/embed/${v.id}?rel=0&modestbranding=1`}
-                    title={loc(v.title)}
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                    loading="lazy"
-                  />
-                </div>
-                <div className="video-meta">
-                  <div className="video-title" lang="ne">
-                    {loc(v.title)}
-                  </div>
-                  <div className="video-desc" lang="ne">
-                    {loc(v.desc)}
-                  </div>
-                  <a
-                    href={`https://www.youtube.com/watch?v=${v.id}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{
-                      fontFamily: "JetBrains Mono, monospace",
-                      fontSize: 12,
-                      color: "var(--purple)",
-                      marginTop: 6,
-                      display: "inline-block",
-                    }}
-                  >
-                    Open in YouTube
-                  </a>
-                </div>
+            <div className="video-soon-card">
+              <div className="video-soon-kicker">Coming later</div>
+              <div className="video-soon-title">
+                A video link to grow {p.name}
+                {p.nepali ? <span lang="ne"> ({p.nepali})</span> : null}{" "}
+                will be available in the future.
               </div>
-            ))}
+              <p className="video-soon-desc">
+                This page will get a cultivation video made for {p.name} — not a generic clip shared
+                across every product. Check back here for that link.
+              </p>
+            </div>
           </div>
         </div>
       )}

@@ -1,15 +1,14 @@
-import { fetchKalimatiPrices } from "@/lib/live/kalimati";
+import { resolveKalimatiPrices } from "@/lib/prices/resolvePrices";
 
-export const revalidate = 1800;
+export const dynamic = "force-dynamic";
 
 export async function GET() {
-  try {
-    const data = await fetchKalimatiPrices();
-    return Response.json(data);
-  } catch (e) {
+  const data = await resolveKalimatiPrices();
+  if (!Array.isArray(data?.items) || data.items.length === 0) {
     return Response.json(
-      { error: true, message: e?.message || "Kalimati fetch failed" },
+      { error: true, message: data?.message || "Kalimati fetch failed" },
       { status: 502 }
     );
   }
+  return Response.json(data);
 }

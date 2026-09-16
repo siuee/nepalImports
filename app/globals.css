@@ -477,24 +477,27 @@ nav {
   position:absolute;right:18px;top:50%;transform:translateY(-50%);
   color:var(--t4);font-size:20px;pointer-events:none;
 }
-.filter-row {display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap;align-items:center}
+.product-toolbar {display:flex;flex-direction:column;gap:10px;margin-bottom:24px}
+.filter-row {display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .filter-label {
   font-size:11px;font-weight:700;letter-spacing:1.5px;
-  text-transform:uppercase;color:var(--t4);
+  text-transform:uppercase;color:var(--t4);margin-right:4px;
 }
 .filter-btn {
   background:rgba(255,255,255,0.05);border:1px solid var(--bdr2);
   color:var(--t3);padding:8px 16px;font-size:12px;font-weight:600;
-  cursor:pointer;border-radius:20px;transition:all 0.2s;
+  font-family:'Inter',sans-serif;cursor:pointer;border-radius:20px;transition:all 0.2s;
 }
 .filter-btn.active,.filter-btn:hover {
   background:var(--violet);border-color:transparent;color:#fff;
   box-shadow:0 0 16px rgba(124,58,237,0.35);
 }
-.sort-select {
-  background:rgba(255,255,255,0.05);border:1px solid var(--bdr2);
-  color:var(--t3);padding:8px 16px;font-size:12px;font-weight:600;
-  cursor:pointer;border-radius:20px;outline:none;margin-left:auto;
+.filter-btn-danger {
+  background:rgba(192,57,43,0.15);border-color:rgba(255,107,107,0.3);color:#fb7185;
+}
+.filter-btn-danger.active,.filter-btn-danger:hover {
+  background:rgba(244,63,94,0.85);border-color:transparent;color:#fff;
+  box-shadow:0 0 16px rgba(244,63,94,0.35);
 }
 .results-count {
   font-size:13px;font-weight:500;color:var(--t4);margin-bottom:20px;
@@ -764,15 +767,21 @@ nav {
   font-size:12px;font-weight:700;letter-spacing:2px;
   text-transform:uppercase;color:var(--purple);margin-bottom:14px;
 }
-.video-card {
-  background:rgba(0,0,0,0.3);border:1px solid var(--bdr2);
-  border-radius:var(--r);overflow:hidden;margin-bottom:14px;
+.video-soon-card {
+  background:rgba(139,92,246,0.07);border:1px solid rgba(167,139,250,0.22);
+  border-radius:var(--r);padding:18px 20px;
 }
-.video-embed {position:relative;width:100%;padding-bottom:56.25%;height:0}
-.video-embed iframe {position:absolute;top:0;left:0;width:100%;height:100%;border:none}
-.video-meta {padding:14px 16px}
-.video-title {font-size:14px;font-weight:700;color:var(--t1);margin-bottom:4px}
-.video-desc {font-size:13px;color:var(--t3);line-height:1.55}
+.video-soon-kicker {
+  font-size:11px;font-weight:700;letter-spacing:1.5px;
+  text-transform:uppercase;color:var(--purple);margin-bottom:8px;
+}
+.video-soon-title {
+  font-size:16px;font-weight:700;color:var(--t1);line-height:1.45;margin-bottom:8px;
+}
+.video-soon-title span[lang="ne"] {
+  font-family:'Noto Sans Devanagari',sans-serif;font-weight:600;color:var(--t2);
+}
+.video-soon-desc {font-size:14px;color:var(--t3);line-height:1.7;margin:0}
 .warning-box {
   background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.22);
   border-radius:var(--r);padding:16px 18px;margin-top:18px;
@@ -784,8 +793,21 @@ nav {
 .warning-box-text {font-size:14px;color:var(--t2);line-height:1.7}
 
 /* ── CHARTS ── */
-.chart-section {background:var(--bg);padding:96px 52px;position:relative;z-index:1}
-.charts-grid {display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:48px}
+.chart-section {
+  background:var(--bg);
+  padding:96px clamp(28px, 5.5vw, 80px);
+  position:relative;
+  z-index:1;
+  overflow-x:clip;
+}
+.charts-grid {
+  display:grid;
+  grid-template-columns:repeat(2, minmax(0, 1fr));
+  gap:24px;
+  margin-top:48px;
+  width:100%;
+  max-width:100%;
+}
 .chart-card-pair-full {
   grid-column:1/-1;
   display:grid;
@@ -794,13 +816,15 @@ nav {
   align-items:stretch;
 }
 @media (max-width:960px) {
-  .chart-card-pair-full {grid-template-columns:1fr}
+  .chart-card-pair-full {grid-template-columns:minmax(0, 1fr)}
   .import-bill-by-product-card {order:0}
   .ag-food-imports-side {order:1}
 }
 .chart-card {
   background:var(--card);border:1px solid var(--bdr2);
   border-radius:var(--r-lg);padding:28px;
+  min-width:0;
+  max-width:100%;
 }
 .chart-card.full {grid-column:1/-1}
 .chart-title {font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--t4);margin-bottom:6px}
@@ -817,6 +841,7 @@ nav {
   max-height:360px;
   overflow-y:scroll;
   overflow-x:hidden;
+  min-width:0;
   padding-right:6px;
   scrollbar-gutter:stable;
   scrollbar-width:thin;
@@ -831,8 +856,11 @@ nav {
   max-height:520px;
   display:flex;
   flex-direction:column;
+  min-width:0;
+  overflow-x:hidden;
+  overflow-y:hidden;
 }
-.chart-scroll--tepc-spring .tepc-animated-vbars {flex:1;min-height:0}
+.chart-scroll--tepc-spring .tepc-animated-vbars {flex:1;min-height:0;min-width:0;max-width:100%}
 @media (max-width:640px) {
   .chart-scroll--tepc-spring {
     height:min(480px,62vh);
@@ -840,49 +868,28 @@ nav {
     max-height:560px;
   }
 }
-.bar-chart {display:flex;flex-direction:column;gap:12px}
-.bar-row {display:flex;align-items:center;gap:12px}
-.bar-country {width:34px;font-size:20px;text-align:center}
-.bar-track {flex:1;height:34px;background:rgba(255,255,255,0.05);border-radius:var(--r-sm);overflow:hidden}
+.bar-chart {display:flex;flex-direction:column;gap:12px;min-width:0}
+.bar-row {display:flex;align-items:center;gap:12px;min-width:0}
+.bar-country {width:34px;flex-shrink:0;font-size:20px;text-align:center}
+.bar-track {flex:1.15 1 0;min-width:0;height:34px;background:rgba(255,255,255,0.05);border-radius:var(--r-sm);overflow:hidden;cursor:pointer}
 .bar-fill {
   height:100%;display:flex;align-items:center;padding:0 12px;
   font-size:12px;font-weight:700;border-radius:var(--r-sm);
   transition:width 1.5s cubic-bezier(0.34,1.56,0.64,1);
   gap:8px;white-space:nowrap;overflow:hidden;color:#fff;
 }
-.bar-name-short {
-  max-width:42%;
-  overflow:hidden;
-  text-overflow:ellipsis;
-}
-.bar-label {opacity:0.85;font-size:12px;font-weight:500}
-.bar-fill[data-fulltext], .ag-food-bar-fill[data-fulltext] {position:relative;cursor:pointer}
-.bar-fill[data-fulltext]:hover::after, .ag-food-bar-fill[data-fulltext]:hover::after {
-  content:attr(data-fulltext);
-  position:absolute;
-  left:50%;
-  bottom:calc(100% + 10px);
-  transform:translateX(-50%);
-  max-width:min(360px,86vw);
-  background:rgba(15,15,24,0.96);
-  border:1px solid rgba(167,139,250,0.35);
-  border-radius:10px;
-  color:#fff;
-  font-size:12px;
-  font-weight:600;
-  line-height:1.4;
-  padding:8px 10px;
-  white-space:pre-line;
-  text-align:left;
-  box-shadow:0 12px 36px rgba(0,0,0,0.45);
-  z-index:20;
-  pointer-events:none;
+.bar-label {opacity:0.95;font-size:12px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.bar-name-full {
+  flex:1 1 0;min-width:0;font-size:12px;font-weight:600;color:var(--t1);
+  line-height:1.35;overflow-wrap:anywhere;
 }
 
 /* TEPC export destinations — spring vertical bars (Remotion spring math) */
 .tepc-animated-vbars {
   position:relative;
   width:100%;
+  min-width:0;
+  max-width:100%;
   min-height:280px;
   height:100%;
   overflow-x:auto;
@@ -896,7 +903,8 @@ nav {
 .tepc-animated-vbars::-webkit-scrollbar-thumb {background:rgba(167,139,250,0.55);border-radius:6px}
 
 /* Hover tooltip: full country line + stats (see SVG <title> for native fallback) */
-.tepc-vbar-float-tip {
+.tepc-vbar-float-tip,
+.chart-float-tip {
   position:absolute;
   z-index:8;
   pointer-events:none;
@@ -914,6 +922,14 @@ nav {
   transform:translate(-50%,calc(-100% - 10px));
   text-align:left;
 }
+.chart-float-tip {
+  position:fixed;
+  z-index:80;
+  max-width:min(320px, calc(100vw - 32px));
+}
+.chart-float-tip.is-below {
+  transform:translate(-50%, 14px);
+}
 .donut-container {display:flex;align-items:center;gap:28px}
 .donut-legend {display:flex;flex-direction:column;gap:12px}
 .donut-item {display:flex;align-items:center;gap:10px}
@@ -922,14 +938,18 @@ nav {
 .donut-pct {font-size:13px;font-weight:700;color:var(--gold);margin-left:auto;padding-left:16px}
 
 /* Major agricultural food imports — pill bars + table (FY 2080/81 reference) */
-.ag-food-bar-chart {display:flex;flex-direction:column;gap:16px}
-.ag-food-bar-row {display:flex;align-items:center;gap:14px}
+.ag-food-bar-chart {display:flex;flex-direction:column;gap:16px;min-width:0}
+.ag-food-bar-row {display:flex;align-items:center;gap:14px;min-width:0}
 .ag-food-bar-emoji {
   width:40px;flex-shrink:0;font-size:26px;line-height:1;text-align:center;
 }
 .ag-food-bar-track {
-  flex:1;min-width:0;height:42px;background:rgba(255,255,255,0.07);
-  border-radius:9999px;padding:4px;overflow:hidden;
+  flex:1 1 0;min-width:0;height:42px;background:rgba(255,255,255,0.07);
+  border-radius:9999px;padding:4px;overflow:hidden;cursor:pointer;
+}
+.ag-food-bar-name {
+  flex:1.25 1 0;min-width:0;font-size:13px;font-weight:600;color:var(--t1);
+  line-height:1.35;overflow-wrap:anywhere;
 }
 .ag-food-bar-fill {
   height:100%;min-height:34px;display:flex;align-items:center;
@@ -1320,10 +1340,11 @@ footer {
 @media (max-width:900px) {
   nav {padding:14px 20px} .nav-links {display:none}
   .hero {padding:110px 20px 64px}
-  .section,.map-section,.chart-section,.opp-section,.market-section {padding:64px 20px}
+  .section,.map-section,.opp-section,.market-section {padding:64px 20px}
+  .chart-section {padding:64px 24px}
   .map-container {grid-template-columns:1fr}
   .counter-grid {grid-template-columns:1fr 1fr}
-  .charts-grid {grid-template-columns:1fr}
+  .charts-grid {grid-template-columns:minmax(0, 1fr)}
   .opp-grid {grid-template-columns:1fr 1fr}
   footer {grid-template-columns:1fr 1fr;padding:40px 20px}
   .modal-grid {grid-template-columns:1fr}

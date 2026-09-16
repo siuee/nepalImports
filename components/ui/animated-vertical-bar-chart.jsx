@@ -1,61 +1,34 @@
 "use client";
 
 import { spring } from "remotion";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 
 const FPS = 30;
 const MAX_FRAMES = 110;
 
-/** Lowercase keys — TEPC partner names as in workbook */
-const FLAG_BY_COUNTRY = {
-  india: "🇮🇳",
-  "united states": "🇺🇸",
-  germany: "🇩🇪",
-  "united kingdom": "🇬🇧",
-  france: "🇫🇷",
-  japan: "🇯🇵",
-  china: "🇨🇳",
-  australia: "🇦🇺",
-  "united arab emirates": "🇦🇪",
-  italy: "🇮🇹",
-  netherlands: "🇳🇱",
-  canada: "🇨🇦",
-  afghanistan: "🇦🇫",
-  turkey: "🇹🇷",
-  ukraine: "🇺🇦",
-  argentina: "🇦🇷",
-  indonesia: "🇮🇩",
-  malaysia: "🇲🇾",
-  qatar: "🇶🇦",
-  thailand: "🇹🇭",
-  bahrain: "🇧🇭",
-  others: "🌐",
-};
-
-/** 3-letter style codes for vertical strip under bars */
-const SHORT_BY_COUNTRY = {
-  india: "IND",
-  "united states": "USA",
-  germany: "DEU",
-  "united kingdom": "GBR",
-  france: "FRA",
-  japan: "JPN",
-  china: "CHN",
-  australia: "AUS",
-  "united arab emirates": "UAE",
-  italy: "ITA",
-  netherlands: "NLD",
-  canada: "CAN",
-  afghanistan: "AFG",
-  turkey: "TUR",
-  ukraine: "UKR",
-  argentina: "ARG",
-  indonesia: "IDN",
-  malaysia: "MYS",
-  qatar: "QAT",
-  thailand: "THA",
-  bahrain: "BHR",
-  others: "OTH",
+/** ISO 3166-1 alpha-2 — used for flag images (emoji flags render as black letters on Windows). */
+const ISO_BY_COUNTRY = {
+  india: "in",
+  "united states": "us",
+  germany: "de",
+  "united kingdom": "gb",
+  france: "fr",
+  japan: "jp",
+  china: "cn",
+  australia: "au",
+  "united arab emirates": "ae",
+  italy: "it",
+  netherlands: "nl",
+  canada: "ca",
+  afghanistan: "af",
+  turkey: "tr",
+  ukraine: "ua",
+  argentina: "ar",
+  indonesia: "id",
+  malaysia: "my",
+  qatar: "qa",
+  thailand: "th",
+  bahrain: "bh",
 };
 
 function normalizeCountryKey(name) {
@@ -65,16 +38,85 @@ function normalizeCountryKey(name) {
     .replace(/\s+/g, " ");
 }
 
-export function getFlagForPartner(name) {
+function iso2ForPartner(name) {
   const k = normalizeCountryKey(name);
-  if (k.startsWith("all remaining")) return "🌐";
-  return FLAG_BY_COUNTRY[k] ?? "🏳️";
+  if (!k || k === "others" || k.startsWith("all remaining")) return null;
+  return ISO_BY_COUNTRY[k] ?? null;
 }
 
-function shortCodeForPartner(name) {
-  const k = normalizeCountryKey(name);
-  if (k.startsWith("all remaining")) return "REST";
-  return SHORT_BY_COUNTRY[k] ?? "···";
+function flagImageSrc(iso) {
+  return `https://flagcdn.com/w80/${iso}.png`;
+}
+
+function FlagBadge({ iso, x, y, width, height, opacity, clipId }) {
+  return (
+    <g style={{ opacity }} pointerEvents="none">
+      <defs>
+        <clipPath id={clipId}>
+          <rect x={x} y={y} width={width} height={height} rx={4} ry={4} />
+        </clipPath>
+      </defs>
+      {iso ? (
+        <image
+          href={flagImageSrc(iso)}
+          x={x}
+          y={y}
+          width={width}
+          height={height}
+          preserveAspectRatio="xMidYMid slice"
+          clipPath={`url(#${clipId})`}
+        />
+      ) : (
+        <g>
+          <rect
+            x={x}
+            y={y}
+            width={width}
+            height={height}
+            rx={4}
+            ry={4}
+            fill="rgba(124,58,237,0.28)"
+          />
+          <circle
+            cx={x + width / 2}
+            cy={y + height / 2}
+            r={Math.min(width, height) * 0.32}
+            fill="none"
+            stroke="rgba(226,224,255,0.9)"
+            strokeWidth={1.15}
+          />
+          <ellipse
+            cx={x + width / 2}
+            cy={y + height / 2}
+            rx={Math.min(width, height) * 0.14}
+            ry={Math.min(width, height) * 0.32}
+            fill="none"
+            stroke="rgba(226,224,255,0.75)"
+            strokeWidth={0.9}
+          />
+          <line
+            x1={x + width * 0.22}
+            x2={x + width * 0.78}
+            y1={y + height / 2}
+            y2={y + height / 2}
+            stroke="rgba(226,224,255,0.75)"
+            strokeWidth={0.9}
+          />
+        </g>
+      )}
+      <rect
+        x={x}
+        y={y}
+        width={width}
+        height={height}
+        rx={4}
+        ry={4}
+        fill="none"
+        stroke="rgba(167,139,250,0.55)"
+        strokeWidth={1}
+      />
+    </g>
+  );
 }
 
 function shortCodeFromLabel(label) {
@@ -165,6 +207,7 @@ export function AnimatedVerticalBarChart({
   chartAriaLabel = "TEPC partner share by country",
 }) {
   const wrapRef = useRef(null);
+  const uid = useId().replace(/:/g, "");
   const [frame, setFrame] = useState(0);
   const [size, setSize] = useState({ w: 400, h: 300 });
   const rafRef = useRef(null);
@@ -241,7 +284,7 @@ export function AnimatedVerticalBarChart({
   const padding = 40;
   const containerW = size.w;
   const height = size.h;
-  const labelBand = labels.length > 0 ? 52 : 0;
+  const labelBand = flags.length === n && n > 0 ? 38 : labels.length > 0 ? 36 : 0;
   const valueTagSpace = valueLabels.length ? 22 : 0;
   const minBarW =
     typeof minBarWidth === "number"
@@ -298,6 +341,11 @@ export function AnimatedVerticalBarChart({
           stroke="rgba(139,92,246,0.35)"
           strokeWidth={1.5}
         />
+        <defs>
+          <filter id={`tepc-flag-glow-${uid}`} x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="2" stdDeviation="2.2" floodColor="rgba(124,58,237,0.45)" />
+          </filter>
+        </defs>
 
         {data.map((value, index) => {
           const targetHeight = (value / max) * innerHeight;
@@ -398,44 +446,19 @@ export function AnimatedVerticalBarChart({
                   />
                 </>
               ) : null}
-              {labels[index] && flags[index] ? (
-                <text
-                  x={cx}
-                  y={baseY + 28}
-                  textAnchor="middle"
-                  dominantBaseline="middle"
-                  fontSize={22}
-                  style={{
-                    opacity: scaleY,
-                    fontFamily:
-                      "Noto Color Emoji, Apple Color Emoji, Segoe UI Emoji, sans-serif",
-                  }}
-                >
-                  {flags[index]}
-                </text>
-              ) : null}
-              {labels[index] ? (
-                flags[index] ? (
-                  <g
-                    transform={`translate(${cx}, ${baseY + 46})`}
-                    style={{ opacity: scaleY }}
-                  >
-                    <text
-                      transform="rotate(-90)"
-                      x={0}
-                      y={0}
-                      textAnchor="middle"
-                      dominantBaseline="middle"
-                      fill="#6b6790"
-                      fontSize={9}
-                      fontWeight={700}
-                      letterSpacing="0.12em"
-                      style={{ fontFamily: "JetBrains Mono, ui-monospace, monospace" }}
-                    >
-                      {shortCodes[index] || shortCodeFromLabel(labels[index])}
-                    </text>
-                  </g>
-                ) : (
+              {flags.length === n ? (
+                <g filter={`url(#tepc-flag-glow-${uid})`}>
+                  <FlagBadge
+                    iso={flags[index] || null}
+                    x={cx - Math.min(28, Math.max(20, barWidth - 8)) / 2}
+                    y={baseY + 8}
+                    width={Math.min(28, Math.max(20, barWidth - 8))}
+                    height={Math.min(19, Math.max(14, (barWidth - 8) * 0.68))}
+                    opacity={scaleY}
+                    clipId={`tepc-flag-clip-${uid}-${index}`}
+                  />
+                </g>
+              ) : labels[index] ? (
                   <g style={{ opacity: scaleY }}>
                     <rect
                       x={cx - Math.max(12, barWidth * 0.44)}
@@ -462,7 +485,6 @@ export function AnimatedVerticalBarChart({
                       {shortCodes[index] || shortCodeFromLabel(labels[index])}
                     </text>
                   </g>
-                )
               ) : null}
               {titleText ? (
                 <rect
@@ -492,8 +514,7 @@ export function AnimatedVerticalBarChart({
 function TepcAnimatedPartnerBars({ rows, chartAriaLabel }) {
   const data = rows.map((r) => r.pct);
   const labels = rows.map((r) => r.name);
-  const flags = rows.map((r) => getFlagForPartner(r.name));
-  const shortCodes = rows.map((r) => shortCodeForPartner(r.name));
+  const flags = rows.map((r) => iso2ForPartner(r.name));
   const valueLabels = rows.map((r) => `${Number(r.pct).toFixed(1)}%`);
   const tooltips = rows.map(
     (r) => `${r.name}\n${Number(r.pct).toFixed(2)}% · ${r.value}`
@@ -505,7 +526,6 @@ function TepcAnimatedPartnerBars({ rows, chartAriaLabel }) {
       data={data}
       labels={labels}
       flags={flags}
-      shortCodes={shortCodes}
       tooltips={tooltips}
       valueLabels={valueLabels}
       barColors={barColors}

@@ -19,6 +19,15 @@ const FILTERS = [
   { id: "import-replace", label: "Imported — can make in Nepal", danger: true },
 ];
 
+const SORTS = [
+  { id: "opportunity", label: "Highest opportunity" },
+  { id: "multiplier", label: "Value multiplier" },
+  { id: "usa_price", label: "USA price" },
+  { id: "nepal_price", label: "Nepal (Kalimati)" },
+  { id: "shelf", label: "Shelf life" },
+  { id: "name", label: "Name A→Z" },
+];
+
 function NepalPriceCell({ loading, match }) {
   if (loading) {
     return (
@@ -146,39 +155,35 @@ export function ProductGridSection() {
           &#8987;
         </span>
       </div>
-      <div className="filter-row">
-        <span className="filter-label">Category:</span>
-        {FILTERS.map((f) => (
-          <button
-            key={f.id}
-            type="button"
-            className={`filter-btn${filter === f.id ? " active" : ""}${f.danger ? " filter-btn-danger" : ""}`}
-            style={
-              f.danger
-                ? {
-                    background: "rgba(192,57,43,0.15)",
-                    borderColor: "rgba(255,107,107,0.3)",
-                    color: "#fb7185",
-                  }
-                : undefined
-            }
-            onClick={() => setFilter(f.id)}
-          >
-            {f.label}
-          </button>
-        ))}
-        <select
-          className="sort-select"
-          value={sort}
-          onChange={(e) => setSort(e.target.value)}
-        >
-          <option value="opportunity">Sort: Highest Opportunity</option>
-          <option value="multiplier">Sort: Value Multiplier</option>
-          <option value="usa_price">Sort: USA Price</option>
-          <option value="nepal_price">Sort: Nepal (Kalimati avg)</option>
-          <option value="shelf">Sort: Shelf Life</option>
-          <option value="name">Sort: Name A→Z</option>
-        </select>
+      <div className="product-toolbar">
+        <div className="filter-row" role="group" aria-label="Filter by category">
+          <span className="filter-label">Category</span>
+          {FILTERS.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              className={`filter-btn${filter === f.id ? " active" : ""}${f.danger ? " filter-btn-danger" : ""}`}
+              aria-pressed={filter === f.id}
+              onClick={() => setFilter(f.id)}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+        <div className="filter-row filter-row-sort" role="group" aria-label="Sort products">
+          <span className="filter-label">Sort</span>
+          {SORTS.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              className={`filter-btn${sort === s.id ? " active" : ""}`}
+              aria-pressed={sort === s.id}
+              onClick={() => setSort(s.id)}
+            >
+              {s.label}
+            </button>
+          ))}
+        </div>
       </div>
       <div className="results-count">
         Showing <span>{list.length}</span> of {PRODUCTS.length} products

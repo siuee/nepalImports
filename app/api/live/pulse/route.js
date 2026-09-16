@@ -1,8 +1,9 @@
-import { fetchKalimatiPrices } from "@/lib/live/kalimati";
 import { fetchNrbForex } from "@/lib/live/nrb";
 import { COORDS_BY_ID } from "@/lib/live/districtCoords";
 import { fetchOpenMeteoCurrent } from "@/lib/live/weather";
+import { resolveKalimatiPrices } from "@/lib/prices/resolvePrices";
 
+export const dynamic = "force-dynamic";
 export const revalidate = 900;
 
 function formatFxLabel(code, r) {
@@ -15,7 +16,7 @@ function formatFxLabel(code, r) {
 
 export async function GET() {
   const [kalimati, forex, ktm] = await Promise.all([
-    fetchKalimatiPrices().catch(() => null),
+    resolveKalimatiPrices().catch(() => null),
     fetchNrbForex().catch(() => null),
     (async () => {
       const c = COORDS_BY_ID.kathmandu;
@@ -25,14 +26,18 @@ export async function GET() {
   ]);
 
   const ticker = [];
+  const rows = Array.isArray(kalimati?.items) ? kalimati.items : [];
 
-  if (kalimati?.items?.length) {
-    const slice = [...kalimati.items].sort((a, b) => b.avg - a.avg).slice(0, 6);
+  if (rows.length) {
+    const slice = [...rows]
+      .sort((a, b) => (Number(b.average ?? b.avg) || 0) - (Number(a.average ?? a.avg) || 0))
+      .slice(0, 6);
     for (const it of slice) {
+      const avg = it.average ?? it.avg;
       ticker.push({
         kind: "kalimati",
-        name: it.name,
-        price: `Rs.${it.avg}/${it.unit}`,
+        name: it.englishLabel || it.commodity || it.name,
+        price: `Rs.${avg}/${it.unit}`,
         deltaLabel: "wholesale",
         up: null,
       });
@@ -55,13 +60,14 @@ export async function GET() {
   }
 
   return Response.json({
-    kalimati: kalimati
+    kalimati: rows.length
       ? {
           heading: kalimati.heading,
-          count: kalimati.count,
+          count: kalimati.count ?? rows.length,
           fetchedAt: kalimati.fetchedAt,
           source: kalimati.source,
           sourceUrl: kalimati.sourceUrl,
+          fromCache: Boolean(kalimati.fromCache),
         }
       : null,
     forex: forex

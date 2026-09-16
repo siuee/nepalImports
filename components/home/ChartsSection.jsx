@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { NepalImportsAnalytics } from "@/components/home/NepalImportsAnalytics";
 import {
   TepcAnimatedExportDestinations,
@@ -91,14 +92,54 @@ function barSecondary(d) {
   return `${d.value} · ${pct2(d.pct)}%`;
 }
 
-function compactLabel(name, max = 22) {
-  const clean = String(name || "").replace(/\s*\([^)]*\)\s*/g, " ").replace(/\s+/g, " ").trim();
-  if (clean.length <= max) return clean;
-  return `${clean.slice(0, max - 1)}…`;
+function ChartFloatTip({ tip }) {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  if (!mounted || !tip) return null;
+  return createPortal(
+    <div
+      className={`chart-float-tip${tip.below ? " is-below" : ""}`}
+      style={{ left: tip.left, top: tip.top }}
+      role="tooltip"
+    >
+      {tip.text}
+    </div>,
+    document.body
+  );
+}
+
+function useChartFloatTip() {
+  const [hoverTip, setHoverTip] = useState(null);
+  const clearTip = useCallback(() => setHoverTip(null), []);
+  const moveTip = useCallback((e, text) => {
+    if (!text) return;
+    const pad = 16;
+    const estW = Math.min(320, window.innerWidth - pad * 2);
+    const half = estW / 2;
+    const left = Math.min(
+      Math.max(e.clientX, pad + half),
+      window.innerWidth - pad - half
+    );
+    const below = e.clientY < 110;
+    setHoverTip({
+      left,
+      top: e.clientY,
+      text,
+      below,
+    });
+  }, []);
+  useEffect(() => {
+    if (!hoverTip) return undefined;
+    const onScroll = () => setHoverTip(null);
+    window.addEventListener("scroll", onScroll, true);
+    return () => window.removeEventListener("scroll", onScroll, true);
+  }, [hoverTip]);
+  return { hoverTip, clearTip, moveTip };
 }
 
 function BarChart({ rows }) {
   const ref = useRef(null);
+  const { hoverTip, clearTip, moveTip } = useChartFloatTip();
   useEffect(() => {
     const root = ref.current;
     if (!root) return;
@@ -119,24 +160,29 @@ function BarChart({ rows }) {
     return () => io.disconnect();
   }, []);
   return (
-    <div className="bar-chart" ref={ref}>
+    <div className="bar-chart" ref={ref} onPointerLeave={clearTip}>
+      <ChartFloatTip tip={hoverTip} />
       {rows.map((d) => {
         const secondary = barSecondary(d);
-        const shortName = compactLabel(d.name, 20);
+        const hoverFull = `${d.name}\n${secondary}`;
         return (
           <div key={d.name} className="bar-row">
             <div className="bar-country">{d.flag}</div>
-            <div className="bar-track">
+            <div
+              className="bar-track"
+              onPointerEnter={(e) => moveTip(e, hoverFull)}
+              onPointerMove={(e) => moveTip(e, hoverFull)}
+              onPointerLeave={clearTip}
+            >
               <div
                 className="bar-fill"
                 style={{ width: "0%", background: d.color, color: "white" }}
                 data-w={`${d.pct}%`}
-                data-fulltext={`${d.name} — ${secondary}`}
               >
-                <span className="bar-name-short">{shortName}</span>
                 <span className="bar-label">{secondary}</span>
               </div>
             </div>
+            <div className="bar-name-full">{d.name}</div>
           </div>
         );
       })}
@@ -187,6 +233,7 @@ const AG_FOOD_IMPORTS = [
 function AgFoodImportBars() {
   const ref = useRef(null);
   const maxB = Math.max(...AG_FOOD_IMPORTS.map((r) => r.billions), 1);
+  const { hoverTip, clearTip, moveTip } = useChartFloatTip();
 
   useEffect(() => {
     const root = ref.current;
@@ -209,11 +256,10 @@ function AgFoodImportBars() {
   }, []);
 
   return (
-    <div className="ag-food-bar-chart" ref={ref}>
+    <div className="ag-food-bar-chart" ref={ref} onPointerLeave={clearTip}>
+      <ChartFloatTip tip={hoverTip} />
       {AG_FOOD_IMPORTS.map((row) => {
         const pct = (row.billions / maxB) * 100;
-        const label = `${row.name} ${row.billions}B Rupees`;
-        const shortLabel = `${compactLabel(row.name, 26)} ${row.billions}B`;
         const hoverFull = [
           "Nepal's Major Agricultural Food Imports",
           "Fiscal Year 2080/81 (2024-2025)",
@@ -225,16 +271,21 @@ function AgFoodImportBars() {
             <div className="ag-food-bar-emoji" aria-hidden>
               {row.emoji}
             </div>
-            <div className="ag-food-bar-track">
+            <div
+              className="ag-food-bar-track"
+              onPointerEnter={(e) => moveTip(e, hoverFull)}
+              onPointerMove={(e) => moveTip(e, hoverFull)}
+              onPointerLeave={clearTip}
+            >
               <div
                 className="ag-food-bar-fill"
                 style={{ width: "0%", background: row.color }}
                 data-w={`${pct}%`}
-                data-fulltext={hoverFull}
               >
-                <span className="ag-food-bar-text">{shortLabel}</span>
+                <span className="ag-food-bar-text">{row.billions}B</span>
               </div>
             </div>
+            <div className="ag-food-bar-name">{row.name}</div>
           </div>
         );
       })}
