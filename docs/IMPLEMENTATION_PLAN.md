@@ -48,3 +48,10 @@ For each release record the exact reference period, original URL and locator, ch
 ## Current release boundary
 
 Release A is implemented on the review branch. Release B includes verified selections, a scoped trade worker and a daily market path. Release C now supports a conservative local evidence check. Release D and E functionality is restricted to the physical calculations, historical records and research questions supported by those selections. The full acceptance gates still apply. See the [pilot checklist and per-epic status](PROGRESS.md). The next engineering gate is isolated hosted storage and failure recovery. In parallel, source and agronomic review must resolve the local planting evidence gaps before scaling.
+
+## Follow-up gates · December 14
+
+1. The [pilot review](RELEASE_REVIEW.md) adds multi-period Customs data, production extraction, published variety domains, weather station observations and regional matching. Recheck every affected historical series after any correction. Retain versioned input cells.
+2. Before staging a source, confirm usage rights, separate credentials, job budget and restoration. Execute failure, restart, replay and rollback exercises against that environment. A successful temporary CI run cannot close this gate.
+3. Obtain local review of NARC applicability, season, compatible lab methods and evidence for crucial constraints. Verify the approved boundaries and soil metadata before accepting farm coordinates. Re-run §16.1 against the agreed pilot. Only then assess additional areas individually.
+4. Require destination-specific procedure review and reuse authorization before publishing international shares. Missing years, crop forms, regional coverage, active advisories, facility capacity and buyer commitments must remain explicit. The optional electronics, farm records and financial worksheet remain deferred.

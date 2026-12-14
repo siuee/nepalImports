@@ -16,11 +16,11 @@ Review on 13 December 2026 US Central, 14 December UTC. The [machine registry](.
 | --- | --- | --- |
 | [Customs annual](https://customs.gov.np/content/450/foreign-trade-statistics-came-208-83/) and [current FY](https://customs.gov.np/content/1139/ftskkksss/) via [index](https://customs.gov.np/category/foreign-trade-statistics2083-084-/?page=1) | Daily discovery candidate, monthly cumulative XLSX links through Ashadh FY 2082/83 and Kartik FY 2083/84 | [Annual](https://giwmscdnone.gov.np/media/files/FTS_Upto_Ashadh_82_83_gdfkmo9.xlsx) and [Kartik](https://giwmscdnone.gov.np/media/files/FTS_Upto%20Kartik%202083_84%20%282%29_ukenqwd.xlsx) retrieved by the connected runner. See the release trace below. No general edition mapping, automatic workbook promotion or bulk licensing assumed |
 | [TEPC](https://tepc.gov.np/content/105/nepal-foreign-trade-statistics-2083-84-bhadra/) | FY 2083/84 Shrawan–Bhadra HTML notice. Check weekly | Cannot reconcile original FY 2081/82 provisional extract. No published API or reuse rights confirmed. Avoid counting Customs twice |
-| [Ministry](https://www.moafe.gov.np/content/500/statistics-information-on-nepalese-agriculture-2081-82/) | FY 2081/82 listing indexed, direct retrieval inconsistent. Check monthly for annual releases | New report, corrections and district units need review |
+| [Ministry](https://www.moafe.gov.np/content/500/statistics-information-on-nepalese-agriculture-2081-82/) | FY 2081/82 PDF retrieved and inspected. Weekly listing check available | Check for corrections and review other tables |
 | [NSO census](https://data.nsonepal.gov.np/en/dataset/national-sample-census-of-agriculture-2022) and [municipality tables](https://data.nsonepal.gov.np/dataset/3-agriculture-census-2021_municipality-level-statistical-tables-english-xlsx) | Historical 2021/22 census, XLSX listing unavailable in direct check. Check quarterly | Code verified separately. Confirm XLSX definitions, suppressions, licensing and boundary vintage. [Population portal](https://censusresults.nsonepal.gov.np/local-level) reached, no consumption proxy |
 | [NARC documentation](https://soil.narc.gov.np/soil/soilapidoc/) and [public demo](https://soil.narc.gov.np/soil/api/?lat=28.5737&lon=80.8068) | The public JSON demo returned Kailari, Kailali. The connected Node check reproduced the texture flag. Different path from generic docs. [Downloads](https://soil.narc.gov.np/getdata) and [catalog](https://soil.narc.gov.np/data) reachable. Check version quarterly | Model date, analytical basis, depth, spatial precision, boundary checks, quota, retention and licence pending. No fertilizer output or farm endpoint |
 | [NARC research](https://narc.gov.np/) | Manual monthly review of crop documents | No retrievable approved thresholds or reuse clearance. Verify variety, growing season and region |
-| [DHM](https://dhm.gov.np/agromet-services/weekly-weather-bulletin) | Weekly bulletin index reached | No validated machine format, issue dates, expiry or redistribution clearance |
+| [DHM](https://dhm.gov.np/agromet-services/weekly-weather-bulletin) | Weekly bulletin index reached | One dated PDF transcribed below. No machine forecast, verified current advisory or redistribution clearance |
 | [UN Comtrade](https://comtradeplus.un.org/) and [WITS](https://wits.worldbank.org/trade/comtrade/en/country/NPL/year/2022/tradeflow/Imports/partner/ALL/product/070310) | Historical annual H0 table seen, 2023 and 2024 queries inconclusive. Monthly review only | [Comtrade terms](https://comtrade.un.org/en/license-agreement) restrict copying, automation and publication. Do not ingest without applicable permission. No partner figures imported |
 | [FAOSTAT](https://www.fao.org/faostat/) | Portal yielded no usable structured rows. Monthly review | No dataset-specific vintage, calendar definitions, endpoint or license established |
 | [SPS](https://spsenquiry.gov.np/) | Direct check inconclusive. Monthly manual review | Confirm destination regulator, form, effective dates and current rules before any guidance |
@@ -42,3 +42,54 @@ Unknown access history, terms or documentation are blockers for new automated pu
 - [AMPIS Kawasoti](https://ampis.gov.np/market-price/26418ca3-a6ef-4a15-9a4e-a12d00ebff5b) had 33 rows dated 14 December 2026. Two exact mappings are preserved with the original strings and row positions. No other records from this board are in the static selection. Pokhara failed the ordering check on a local tomato row. Keep it quarantined. Confirm retention and attribution terms before long-term use.
 - [FAO EcoCrop](https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=238663) HTML ecology tables. [Species and numeric sheet IDs](../lib/domain/crops.mjs) reconstruct all twelve source links. Global pH and drainage references only. Update frequency, measurement method, release dates and bulk rights are unconfirmed. No automatic scraping or claim of agronomist approval.
 - [Trade inspection](https://github.com/siuee/nepalImports/actions/runs/49207169958) covered sheets 4–7 in the two Customs XLSX releases above. [Raw fields](../data/trade-releases.json) include headers, row identifiers and hashes. [Classification](../data/hs-selection.json) excludes ambiguous 09101190 descriptions, meslin and all unreviewed codes. Historical export partners are destinations, with no claim of market access.
+
+## Follow-up evidence register · 14 December 2026 UTC
+
+Earlier access notes describe individual attempts. Subsequent successful reads are recorded here. Access to a document does not establish permission for bulk redistribution. Keep original workbooks, HTML and PDFs out of the public repository. Reconfirm rights before rollout.
+
+### Ministry production
+
+The [government listing](https://www.moafe.gov.np/category/statistics-related-to-agriculture/) and [FY 2081/82 page](https://www.moafe.gov.np/content/500/statistics-information-on-nepalese-agriculture-2081-82/) identify the [2024/25 annual report](https://giwmscdnone.gov.np/media/pdf_upload/URL%20Stat%20Book%20%202083%2003%2016%20_blzj7t6.pdf). The older FY 2080/81 report is linked above. Both downloaded as 224-page PDFs. See [retrieval timestamps and full hashes](../lib/sources/production.mjs), [source cells](../data/tanahu-crops.json) and [extractor](../scripts/verify-production.py). The listing is HTML, with a linked PDF in page script. No verified structured feed or reuse licence. Weekly index checks use the annual edition year, independently of retrieval time.
+
+For Tanahu we checked table 1.4 total paddy in the newer edition only, 1.5 maize and wheat, 1.6 minor cereals, 2.3 cash crops, 2.13 spices, 3.2 pulses, 6.2 citrus, 6.4 summer fruit and 7.3 vegetables. Both rendered row sets and vegetable column positions were visually inspected. The label changes from Tanahu to Tanahun. These are source checks by the implementer, without independent survey validation. No raw PDF is bundled.
+
+### Customs · monthly cumulative windows and full fiscal year
+
+| Official XLSX with original period title | Retrieved UTC | SHA-256 prefix |
+| --- | --- | --- |
+| [Based on First Four Months (Shrawan-Kartik) of FY 2082/83 (Mid July 2025 to Mid November 2025)](https://giwmscdnone.gov.np/media/files/FTS_uptoKartik_2082_83_fqj8971.xlsx) | 2026-12-14T13:04:01.359Z | `05663dc56efd` |
+| [Based on First Month (Shrawan) of FY 2083/84 (Mid July 2026 to Mid August 2026)](https://giwmscdnone.gov.np/media/files/FTS%202083_84%20Shrawan_gz3idu8.xlsx) | 2026-12-14T13:04:26.001Z | `0a8292967c8e` |
+| [Based on First Two Months (Shrawan-Bhadra) of FY 2083/84 (Mid July 2026 to Mid September 2026)](https://giwmscdnone.gov.np/media/files/FTS_%20Upto_%20Bhadra%202083_84_uywxk93.xlsx) | 2026-12-14T13:04:17.964Z | `3359d560f237` |
+| [Based on First Three Month (Shrawan-Asoj) of FY 2083/84 (Mid July 2026 to Mid October 2026)](https://giwmscdnone.gov.np/media/files/FTS_Upto_%20Asoj%202083_84_wkeusip.xlsx) | 2026-12-14T13:04:09.648Z | `b1fdb72d0e09` |
+| [Based on First Four Month (Shrawan-Kartik) of FY 2083/84 (Mid July 2026 to Mid November 2026)](https://giwmscdnone.gov.np/media/files/FTS_Upto%20Kartik%202083_84%20%282%29_ukenqwd.xlsx) | 2026-12-14T03:43:08.751Z | `42735a1b4602` |
+| [Based on Annual data (Shrawan-Asar) of FY 2082/83 (Mid July 2025 to Mid July 2026)](https://giwmscdnone.gov.np/media/files/FTS_Upto_Ashadh_82_83_gdfkmo9.xlsx) | 2026-12-14T03:43:13.519Z | `3254884431d7` |
+
+The [additional release extracts](../data/trade-history.json) and [initial releases](../data/trade-releases.json) preserve complete hashes and selected sheet headers, totals and raw cell strings. Read the source titles exactly, including singular “Month” where printed. No guessing exact Gregorian boundaries from month descriptions. Four consecutive windows in FY 2083/84, one matching FY 2082/83 window and its annual report. 76 accepted import/export totals reconcile against 169 partner rows. HS edition, net mass basis, prior-month revisions and reuse licence remain unconfirmed.
+
+### Water, station observations and crop reference
+
+- [NSO D3, Tanahu, PDF page 63](https://www.agricensusnepal.gov.np/download/714#page=63) and [second rendering](https://www.agricensusnepal.gov.np/upload_file/files/post/1731651411_125728346_Agriculture%20Census%202021_Technical%20Report%20on%20Reliability%20of%20Data.pdf#page=63). 2021/22 census estimate 7,693 ha irrigated land, SE 459 ha, published 95% interval 6,792–8,593 ha. These are the same report. A later direct TLS attempt timed out. No functional irrigation coverage or municipality allocation.
+- [DHM weekly archive](https://dhm.gov.np/agromet-services/weekly-weather-bulletin) HTML table and [bulletin](https://dhm.gov.np/uploads/dhm/agrometservice/1796961409_362f54cca32c6d2d229e.pdf#page=8) PDF page 8, Gandaki. Three station rows transcribed and visually checked. The observed week (18–24 Mangsir 2083) runs from 4 to 10 December. Issued on the 10th, listed as uploaded on the 11th with no confirmed timezone. Damauli observations are weekly rainfall 0 mm and daily high and low ranges 20.5–23 °C and 13–14.5 °C. [Station facts and digest](../lib/sources/weekly.mjs). No forecast or live advisory. Historical depth and release schedule not guaranteed. No API or bulk permission established.
+- [NARC maize list](https://narc.gov.np/proxy-pdf?url=https%3A%2F%2Fcms.narc.gov.np%2Fuploads%2Fdocuments%2F1758975724.pdf#page=1), page 1 rows 4, 5, 6, 9 and 10. Published growing domains and selected maturity ranges only. Public PDF, issue date and revision cycle uncertain. No local agronomist approval. The [Tanahun agriculture office](https://tanahun.akc.gov.np/contact-us) lists Damauli as its location. Confirm testing and variety services directly. Conflicting pH guidance for other settings was excluded.
+
+### Regional price review
+
+All eleven [AMPIS URLs](../data/ampisMarkets.json) under https://ampis.gov.np/market-price/ were downloaded as daily HTML from 13:11 to 13:12 UTC. Local Node parsing accepted 372 rows for 14 December. The revised [mapping table](../data/ampis-aliases.json) plus pre-existing exact labels identified 345. These are counts for the check only, without retroactive changes to stored snapshots.
+
+| Accepted board | Mapped / rows |
+| --- | --- |
+| Birtamod | 86 / 92 |
+| Dharan | 79 / 86 |
+| Dhalkebar | 40 / 42 |
+| Kawasoti | 33 / 33 |
+| Birendranagar | 40 / 43 |
+| Attariya | 37 / 43 |
+| Lalbandi | 30 / 33 |
+
+Kamalamai failed the date check. Pokhara and Butwal failed range checks. Kohalpur failed duplicate validation. No substitutions. For the same day the Birtamod and Kawasoti boards had 28 overlapping exact label and unit pairs. At table 1 row 1 on each, the Nepal-origin large tomato wholesale averages were 43 and 33.75 NPR/kg, giving a difference of 9.25 NPR/kg. Historical depth, redistribution rules, volume weighting and actual grade equivalence remain unconfirmed.
+
+### Export research
+
+[Nepal’s 2017–2021 large cardamom strategy](https://www.giwmscdnone.gov.np/media/app/public/6/posts/1706524945_89.pdf#page=48), Box 7, documents historical drying, grading and packing practices. [TEPC](https://tepc.gov.np/pages/exports-transit-procedure) and [FSSAI](https://fssai.gov.in/upload/uploadfiles/files/Food%20Imports%20Manual.pdf) are procedural references. Check current shipment-specific obligations with the regulator. No active legal requirements or buyer status inferred.
+
+WITS reports for [2023](https://wits.worldbank.org/trade/comtrade/en/country/IND/year/2023/tradeflow/Imports/partner/ALL/product/090830), [2024](https://wits.worldbank.org/trade/comtrade/en/country/IND/year/2024/tradeflow/Imports/partner/ALL/product/090830) and [2025](https://wits.worldbank.org/trade/comtrade/en/country/IND/year/2025/tradeflow/Imports/partner/ALL/product/090830) were read as HTML. The annual Indian gross import category H0 090830 is broader than whole large cardamom. [WITS terms](https://wits.worldbank.org/WITS/wits/registration/PrintTermsAndCondition.htm) restrict redistribution of Comtrade data. Only links are displayed. The 2024 public Comtrade preview query for HS 090831 Nepal exports returned an empty JSON array. The corresponding India import check timed out. No zero, trend or destination share was inferred.

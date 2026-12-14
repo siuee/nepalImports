@@ -1,6 +1,6 @@
 # Verification
 
-Tested with Node 24.13.1 on Windows, Next 15.5.29, React 19.2.8. The original Next 15.5.15 production build also succeeded before edits. The GitHub checkout was reconstructed through the connector. Its starting tree matched 0904d2b1edbc8a271c2104a50ccc1fec9518b159 exactly.
+The first table records the original branch checks. See [the latest pass](#release-review-december-14) for the expanded pilot. Tested with Node 24.13.1 on Windows, Next 15.5.29, React 19.2.8. The original Next 15.5.15 production build also succeeded before edits. The GitHub checkout was reconstructed through the connector. Its starting tree matched 0904d2b1edbc8a271c2104a50ccc1fec9518b159 exactly.
 
 | Command | Observed result |
 | --- | --- |
@@ -42,3 +42,18 @@ Run `python tests/workbooks_test.py` for synthetic ZIP structure, path rejection
 ## Dependency maintenance
 
 The December 14 registry check became available after the original offline run. Updating only Next to 15.5.28 left the old sharp selection in place and the registry reported 10 affected packages. Next 15.5.29, sharp 0.35.5 and explicit transitive overrides now resolve together. The subsequent full npm audit JSON reported zero known vulnerabilities. Local source and unit tests passed under this selection. Repeat audit against the lockfile and run the browser and live adapter checks on each dependency change. Do not remove the overrides until upstream resolutions and tests support it.
+
+## Release review December 14
+
+| Check | Observed |
+| --- | --- |
+| npm run lint, npm test | Exit 0. Local Windows 45 passes and one skipped Redis-container test. The hosted runner provisions Redis 7 for that test |
+| python tests/workbooks_test.py | Exit 0, two workbook tests |
+| python scripts/verify-production.py older.pdf newer.pdf | Exit 0 with pypdf 7.3.0, 63 raw rows from two digest-pinned reports matched. Rendered pages checked separately. 61 accepted and two barley rows excluded |
+| npm run build, npm run smoke | Exit 0, 147 generated static pages, 135 page checks and 21 further route checks |
+| node scripts/trade-worker.mjs seed, repeated | Exit 0 twice. Six approved workbooks, 76 current rows before and after repeat |
+| node scripts/trade-worker.mjs backfill | Local first pass exited 1 after one download failure, preserving 64 rows. Second pass fetched only the missing 12-row report and exited 0. Third pass exited 0 with no new run. Six saved, one rejected, integrity ok and no foreign-key failures. [Connected backfill](https://github.com/siuee/nepalImports/actions/runs/49296855060) completed both passes, six runs and 76 rows |
+| node scripts/monitor-publications.mjs | [Connected run](https://github.com/siuee/nepalImports/actions/runs/49296271372) reached both official indexes and matched both known releases. The ministry index had a TLS failure locally. This opt-in check logs errors independently from the offline suite |
+| node tests/browser.cjs | Windows Chrome passed at widths 390 and 1366 with Playwright Core 1.56.1 installed separately. Covers a reported prohibition, missing evidence, named maize domain mismatch, lab reset and privacy, physical comparison, trade filters, market comparison and annual onion answer. Regional market interactions use an isolated fixture. Live prices are checked separately |
+
+See [source checks](DATA_SOURCES.md) for original reports and live market parsing. Browser, lease, rejected workbook, correction, geographic exclusion, scenario and cooldown tests deliberately inject fixtures for specific branches. Test data do not supply published observations. The [earlier Linux interaction run](https://github.com/siuee/nepalImports/actions/runs/49297220864) exposed page overflow after opening the home comparison. The narrow-screen follow-up is tracked in the [release review](RELEASE_REVIEW.md).

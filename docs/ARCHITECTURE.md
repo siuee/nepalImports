@@ -18,7 +18,7 @@ Next.js 15 App Router keeps the existing routes, CSS, map library, navigation an
 | /api/prices, /api/live/ampis, /api/live/kalimati | Dated board with items, unit and average/minimum/maximum keys. Unknown source or market returns 400. Without usable data return 503 and empty items. Read path prefers stored evidence regardless of the old preferCache hint |
 | /api/premium-prices | Deprecated. HTTP 200 unavailable envelope replaces legacy per-slug object. All internal callers migrated |
 | /api/live/forex, /api/live/weather, /api/live/pulse | Validated dated FX, approximate model point and optional summaries. Failures omit a feed or return sanitized errors |
-| /api/production, /api/trade | Selected rows only. Exact geoId and cropId or commodityId, hsCode, flow, sourceId and periodType. Mixed periods produce a null top-level referencePeriod and a list of referencePeriods. Unknown coverage returns 200 unavailable, invalid filters return 400. No unbounded upstream requests |
+| /api/production, /api/trade | Selected rows only. Exact geoId, cropId and fiscalYear (2081-82) or commodityId, hsCode, flow, sourceId, sourceReleaseId and periodType. Mixed periods produce a null top-level referencePeriod and a list of referencePeriods. Unknown coverage returns 200 unavailable, invalid filters return 400. No unbounded upstream requests |
 | /api/data-status | Public source directory, saved market checks and yearbook coverage. Does not expose credentials or raw errors |
 | /api/cron/refresh-prices | Daily authenticated invocation and selective manual recovery. See [operations](operations.md) |
 
@@ -33,6 +33,13 @@ Next.js 15 App Router keeps the existing routes, CSS, map library, navigation an
 | /api/soil?point=damauli-public | Stored point and source strings, texture check and limits. No user latitude or longitude |
 | /api/climate?station=0817 | Versioned Damauli ERA5 summary, grid and period. No dynamic point retrieval |
 | POST /api/assessment | JSON with geoId and cropId plus the optional enumerated inputs in [assessment.mjs](../lib/analytics/assessment.mjs). Up to 4096 bytes. No query strings, no identifiers for individual farmers, no persistence. The web form uses the same pure function locally |
+
+## Reviewed releases and derived views
+
+- The [production reader](../lib/sources/production.mjs) consumes the [selected district cells](../data/tanahu-crops.json) from two digest-pinned reports. The original yearbook selection remains available internally for regression checks. The production API returns each crop-year once.
+- Trade reads the [annual and recent window](../data/trade-releases.json) and [additional periods](../data/trade-history.json). A release-specific download uses sourceReleaseId. SQLite migration 003 stores rejected selected cells separately from published_trade. The public site reads reviewed Git snapshots. CI and operator SQLite files do not update Vercel.
+- GET /api/evidence requires one topic from [the allowlist](../lib/analytics/questions.mjs) and lang=en or lang=ne. No free-form prompt, arbitrary joins or external reads. GET /api/climate?scope=tanahu-weekly returns historical observations. The existing station query retains its original grid response.
+- Maize assessment accepts an optional varietyId from [NARC domains](../lib/domain/maize.mjs), zone and elevationM. Other crops reject these fields. The UI computes the result in the tab. A disabled control prevents submitting before hydration. Publication monitoring runs separately from rendering.
 
 ## Extension policy
 

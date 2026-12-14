@@ -24,3 +24,12 @@
 | areaHa / depthCm | Hectares and centimetres, user-reported. A lab record is separate from the public soil model |
 
 English and Nepali wording is draft editorial copy pending agricultural review. Source spellings remain visible on market rows.
+
+| Additional field | Meaning |
+| --- | --- |
+| productive area / totalArea | फल दिने वा उत्पादन दिने क्षेत्रफल / कुल क्षेत्रफल, hectares in the named report |
+| irrigation estimate | सिँचित क्षेत्रफलको अनुमान, district survey estimate with a sampling interval |
+| lowerQuartile | पहिलो चतुर्थांश, nearest-rank 25th percentile of the observed daily averages |
+| shareOfFlowValue | सो अवधिको कुल आयात वा निर्यात मूल्यमा हिस्सा, against all goods in the same direction |
+| variety domain | जातका लागि उल्लेख गरिएको भौगोलिक क्षेत्र, source scope only |
+| weekly rainfall | साप्ताहिक वर्षा, station total in mm for the printed week |
