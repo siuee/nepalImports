@@ -17,6 +17,11 @@ async function verify(browser,width) {
   const button=page.getByRole("button",{name:/Check evidence/});
   await button.click();
   await page.getByText(/Insufficient evidence/).first().waitFor();
+  await page.locator('[name="varietyId"]').selectOption("deuti");
+  await page.locator('[name="zone"]').selectOption("mid_hill");
+  await page.locator('[name="elevationM"]').fill("699");
+  await button.click();
+  await page.getByText(/Deuti.*Outside range/).first().waitFor();
   await page.locator('select[name="land"]').selectOption("prohibited");
   await button.click();
   await page.getByText(/Reported restriction/).first().waitFor();
@@ -31,6 +36,9 @@ async function verify(browser,width) {
   assert.equal(await page.locator('[name="ph"]').count(),0);
   assert.equal(privateRequests.length,0);
   const checkWidth=async()=>assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,"page overflow "+width);
+  await checkWidth();
+  await page.goto(origin+"/districts/tanahu");
+  await page.getByText(/73,244/).first().waitFor();
   await checkWidth();
   await page.goto(origin+"/trade?hsCode=10059000");
   await page.waitForLoadState("networkidle");
