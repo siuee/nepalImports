@@ -33,7 +33,7 @@ try {
     ["/products/constructor",404],["/districts/bad-id",404],["/api/production?geoId=district:tanahu",200]];
   for (const [path,expected] of checks) assert.equal((await fetch(origin+path)).status,expected,path);
   const maize=await (await fetch(origin+"/api/trade?flow=import&hsCode=10059000")).json();
-  assert.equal(maize.data.length,2);
+  assert.equal(maize.data.length,6);
   const screening=await fetch(origin+"/api/assessment",{method:"POST",headers:{"Content-Type":"application/json"},
     body:JSON.stringify({geoId:"municipality:40702",cropId:"maize"})});
   assert.equal((await screening.json()).assessmentStatus,"insufficient_evidence");

@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import books from "../data/trade-releases.json" with {type:"json"};
+import {approved as books} from "../lib/sources/trade.mjs";
 import {openArchive} from "../lib/storage/archive.mjs";
 import {publishTrade} from "../lib/storage/trade.mjs";
 
@@ -15,22 +15,22 @@ test("IN-08 · publish reviewed releases once, preserve verified rows through ch
       assert.equal(run(b).status,"saved");
       assert.equal(run(b).status,"unchanged");
     }
-    assert.equal(count(),29);
+    assert.equal(count(),76);
     const revised=structuredClone(first);
     revised.sha256="a".repeat(64);
     assert.equal(run(revised).reason,"review_required");
     const damaged=structuredClone(first);
     damaged.inspection["4_Imports_By_Commodity_Partner"].sample.pop();
     assert.equal(run(damaged).status,"rejected");
-    assert.equal(count(),29);
+    assert.equal(count(),76);
     db.exec("CREATE TRIGGER fail BEFORE INSERT ON trade_facts BEGIN SELECT RAISE(ABORT,'fail'); END");
     assert.equal(run(revised,[revised]).status,"rejected");
-    assert.equal(count(),29);
+    assert.equal(count(),76);
     db.exec("DROP TRIGGER fail");
     assert.equal(run(revised,[revised]).status,"saved");
     assert.equal(run(first).reason,"replay");
-    assert.equal(db.prepare("SELECT count(*) n FROM trade_books").get().n,3);
-    assert.equal(count(),29);
+    assert.equal(db.prepare("SELECT count(*) n FROM trade_books").get().n,7);
+    assert.equal(count(),76);
     assert.equal(db.prepare("PRAGMA foreign_key_check").all().length,0);
   } finally {db.close();}
 });

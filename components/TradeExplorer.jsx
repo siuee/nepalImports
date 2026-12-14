@@ -22,7 +22,11 @@ export default function TradeExplorer({rows,initial,direction}) {
   const [code,setCode]=useState(initial),[flow,setFlow]=useState(direction),[period,setPeriod]=useState("fiscal_ytd");
   const products=[...new Map(rows.map(r=>[r.hsCode,r])).values()];
   const product=products.find(r=>r.hsCode===code);
-  const row=rows.find(r=>r.hsCode===code && r.flow===flow && r.referencePeriod.type===period);
+  const keyFor=r=>r.referencePeriod.type==="fiscal_year"?"fiscal_year":
+    r.referencePeriod.labelBS==="2083/84" && r.referencePeriod.months===4?"fiscal_ytd":r.sourceReleaseId;
+  const releases=[...new Map(rows.map(r=>[keyFor(r),r])).values()];
+  const series=rows.filter(r=>r.hsCode===code && r.flow===flow);
+  const row=series.find(r=>keyFor(r)===period);
   const other=rows.find(r=>r.hsCode===code && r.flow!==flow && r.sourceReleaseId===row?.sourceReleaseId);
   const balance=other && (flow==="export"?1:-1)*(Number(row.rawValue)-Number(other.rawValue))*1000;
   return <section className="evidence-panel">
@@ -32,8 +36,7 @@ export default function TradeExplorer({rows,initial,direction}) {
       <label>Trade · व्यापार<select value={flow} onChange={e=>setFlow(e.target.value)}>
         <option value="import">Import · आयात</option><option value="export">Export · निर्यात</option></select></label>
       <label>Period · अवधि<select value={period} onChange={e=>setPeriod(e.target.value)}>
-        <option value="fiscal_ytd">2083/84 · Shrawan–Kartik</option>
-        <option value="fiscal_year">2082/83 · Full year</option></select></label>
+        {releases.map(r=><option key={keyFor(r)} value={keyFor(r)}>{r.referencePeriod.labelBS} · {r.referencePeriod.window} · {r.referencePeriod.months} mo</option>)}</select></label>
     </div>
     <div aria-live="polite">
       <h2>{product.name} · {product.form} · HS {code}</h2>
@@ -50,12 +53,25 @@ export default function TradeExplorer({rows,initial,direction}) {
             <td><a href={row.sourceUrl}>{p.sourceLocator.split("!")[1]}</a></td></tr>)}</tbody></table></div>
         <p>Partner value concentration (HHI) · {fmt(row.hhi,4)}. A value closer to one means more trade with fewer partners.</p>
         <small><a href={row.sourceUrl}>Nepal Customs XLSX · {row.sourceLocator}</a> · partner sheet {row.partners[0].sourceLocator.split("!")[0]} · retrieved {row.retrievedAt.slice(0,10)} UTC</small>
-        <p><a href={"/api/trade?sourceId=np-customs&hsCode="+code+"&flow="+flow+"&periodType="+period} download="nepal-trade.json">Record, raw units and sources (JSON)</a></p>
+        <p><a href={"/api/trade?sourceId=np-customs&hsCode="+code+"&flow="+flow+"&sourceReleaseId="+row.sourceReleaseId} download="nepal-trade.json">Record, raw units and sources (JSON)</a></p>
         {flow==="import" ? <Scenario key={row.sourceReleaseId+code} row={row}/> :
           <p>Before shipping, confirm specifications with an importer and verify current destination rules and certificates with the relevant authorities. A past shipment establishes no buyer commitment.</p>}
       </> : <p>No validated record for this selection. Missing coverage does not imply zero. <span lang="ne">तथ्याङ्क उपलब्ध छैन। यसलाई शून्य नमान्नुहोस्।</span></p>}
     </div>
-    <p>Only selected codes are covered. Year-on-year growth is unavailable because the windows differ and the HS edition needs confirmation.</p>
+    <h3>Reported windows · प्रतिवेदन अवधि</h3>
+    <p>Each row runs from Shrawan through the month shown. These periods overlap. Never add them or treat differences as individual months.</p>
+    <div className="scroll" tabIndex={0}><table>
+      <caption>HS {code} · {flow} · validated national totals · Nepal Customs</caption>
+      <thead><tr><th scope="col">FY · BS</th><th scope="col">Window</th><th scope="col">kg</th><th scope="col">NPR</th><th scope="col">XLSX</th></tr></thead>
+      <tbody>{releases.map(r=>{
+        const found=series.find(x=>x.sourceReleaseId===r.sourceReleaseId);
+        return <tr key={r.sourceReleaseId}><th scope="row">{r.referencePeriod.labelBS}</th><td>{r.referencePeriod.window}</td>
+          {found?<><td>{fmt(found.quantity,3)}</td><td>{fmt(found.value,0)}</td>
+            <td><a href={found.sourceUrl}>{found.sourceLocator}</a></td></>:<td colSpan={3}>Unavailable · उपलब्ध छैन</td>}</tr>;
+      })}</tbody>
+    </table></div>
+    <p>Matching four-month windows are shown separately. Growth remains unavailable until the HS edition and product coverage are confirmed.</p>
+    <p lang="ne">यी सञ्चित विवरण हुन्। फरक अवधिका तथ्याङ्क नजोड्नुहोस्। अघिल्लो वर्षसँग वृद्धि दर पुष्टि भएको छैन।</p>
     <p lang="ne">भन्सारमा घोषित मूल्य किसानको बिक्री मूल्य होइन। चार महिनाको विवरणलाई पूरा वर्षसँग तुलना नगर्नुहोस्।</p>
   </section>;
 }

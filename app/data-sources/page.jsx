@@ -17,6 +17,7 @@ export default async function Sources() {
       {" · "}{r.rows} records · {r.verification} · Retrieved {r.retrievedAt}</p>)}
     <h2>Tanahu evidence · तनहुँ</h2>
     <section className="evidence-panel">
+      {pilot.production.map(r=><p key={r.rawHash}><a href={r.sourceUrl}>FY {r.referencePeriod.labelBS} · Ministry report</a> · {r.rows} district crop rows · {r.verification} · retrieved {r.retrievedAt}</p>)}
       <p><a href="/api/municipalities">NSO 2021/22</a> · {pilot.census.facts} estimates across {pilot.census.localities} municipalities. <a href="/municipalities/40702">View Byas</a></p>
       <p><a href="/api/climate?station=0817">ERA5 grid</a> · {pilot.climate.days} days · {pilot.climate.referencePeriod.start} to {pilot.climate.referencePeriod.end}</p>
       <p><a href="/api/soil?point=damauli-public">Public NARC query</a> · model date unavailable · {pilot.model.qualityFlags.join(", ").replaceAll("_"," ")}</p>
@@ -24,7 +25,7 @@ export default async function Sources() {
     </section>
     <h2>Historical records</h2>
     <p className="district-insight"><a href={yearbook.sourceUrl}>{yearbook.source}</a> · FY {yearbook.referencePeriod.labelBS}
-      {" · "}{yearbook.tradeRows} import rows (Table 11.2) · {yearbook.productionRows} Tanahu crop rows (Table 1.5).
+      {" · "}{yearbook.tradeRows} import rows (Table 11.2).
       Checked {yearbook.retrievedOn} UTC. {yearbook.validationScope}</p>
     <h2>Wholesale boards · थोक बजार</h2>
     {markets.map(m => <details key={m.id} className="district-insight">

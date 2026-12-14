@@ -4,8 +4,10 @@ import {records,parseBook} from "../lib/sources/trade.mjs";
 import books from "../data/trade-releases.json" with {type:"json"};
 import {alignedValue,growth,displacement,peerDifference} from "../lib/analytics/comparability.mjs";
 
-test("TR-07 · reconcile 29 commodity totals with country rows, disallow aggregate partners",()=>{
-  assert.equal(records.length,29);
+test("TR-07 · reconcile 76 commodity totals with country rows, disallow aggregate partners",()=>{
+  assert.equal(records.length,76);
+  assert.equal(new Set(records.map(r=>r.sourceReleaseId)).size,6);
+  assert.equal(records.reduce((n,r)=>n+r.partners.length,0),169);
   for (const row of records) {
     assert.ok(row.hhi>0 && row.hhi<=1.000001);
     assert.ok(Math.abs(row.partners.reduce((s,p)=>s+p.valueShare,0)-1)<1e-8);

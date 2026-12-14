@@ -54,12 +54,16 @@ test("Customs · independent partner and commodity records reconcile per period"
   const get = async suffix => (await tradeApi(new Request("https://example.org/api/trade?hsCode=07031000"+suffix))).json();
   const all = await get("");
   assert.equal(all.referencePeriod,null);
-  assert.equal(all.referencePeriods.length,3);
+  assert.equal(all.referencePeriods.length,7);
   const annual = await get("&sourceId=np-customs&periodType=fiscal_year");
   assert.equal(annual.data.length,1);
   assert.equal(annual.data[0].quantity,194905317);
   const ytd = await get("&periodType=fiscal_ytd");
-  assert.equal(ytd.data.length,1);
+  assert.equal(ytd.data.length,5);
+  for(const r of ytd.data) {
+    const exact=await get("&sourceReleaseId="+r.sourceReleaseId);
+    assert.deepEqual(exact.data,[r]);
+  }
   assert.equal(ytd.data[0].value,2759973974);
 });
 test("Customs · unit drift, unrecognized fiscal scope and altered totals fail closed",() => {

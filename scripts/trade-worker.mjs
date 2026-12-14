@@ -6,7 +6,7 @@ import {setTimeout as wait} from "node:timers/promises";
 import {openArchive} from "../lib/storage/archive.mjs";
 import {publishTrade,canonicalLink} from "../lib/storage/trade.mjs";
 import {indexes,discover,stageLinks} from "../lib/sources/customs.mjs";
-import approved from "../data/trade-releases.json" with {type:"json"};
+import {approved} from "../lib/sources/trade.mjs";
 
 const mode=process.argv[2];
 if (!["seed","check","scheduled","monitor"].includes(mode)) throw Error("Select seed, check, monitor or scheduled");
@@ -31,7 +31,7 @@ try {
       try {
         const links=await discover(page);
         const discovered=stageLinks(db,links);
-        // Restrict publication to the two reviewed periods. Unseen files are
+        // Restrict publication to reviewed periods. Unseen files are
         // logged for schema review without overwriting the past.
         const link=links[0];
         const reviewed=approved.find(b=>canonicalLink(b.url)===canonicalLink(link.link));
