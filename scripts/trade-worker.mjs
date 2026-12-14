@@ -5,11 +5,11 @@ import {isAbsolute} from "node:path";
 import {setTimeout as wait} from "node:timers/promises";
 import {openArchive} from "../lib/storage/archive.mjs";
 import {publishTrade,canonicalLink} from "../lib/storage/trade.mjs";
-import {indexes,discover,stageLinks} from "../lib/sources/customs.mjs";
+import {indexes,discover,stageLinks,latestLink} from "../lib/sources/customs.mjs";
 import {approved} from "../lib/sources/trade.mjs";
 
 const mode=process.argv[2];
-if (!["seed","check","scheduled","monitor"].includes(mode)) throw Error("Select seed, check, monitor or scheduled");
+if (!["seed","check","scheduled","monitor","backfill"].includes(mode)) throw Error("Select seed, check, monitor, scheduled or backfill");
 const temporary=mode==="check" || mode==="monitor";
 const path=temporary?":memory:":process.env.ARCHIVE_PATH;
 if(!temporary && (!path || !isAbsolute(path))) throw Error("Set absolute ARCHIVE_PATH");
@@ -26,6 +26,16 @@ try {
       console.log(JSON.stringify(outcome));
       if(outcome.status==="rejected") process.exitCode=1;
     }
+  } else if(mode==="backfill") {
+    // Only reviewed URLs. Never replace a locally superseded digest by replay.
+    for(const book of approved) {
+      const prior=db.prepare("SELECT digest FROM trade_books WHERE digest=?").get(book.sha256);
+      if(prior) continue;
+      const outcome=publishTrade(db,fetchBook,book.url);
+      console.log(JSON.stringify({url:book.url,...outcome}));
+      if(outcome.status==="rejected") process.exitCode=1;
+      await wait(1500);
+    }
   } else {
     for(const page of indexes) {
       try {
@@ -33,7 +43,7 @@ try {
         const discovered=stageLinks(db,links);
         // Restrict publication to reviewed periods. Unseen files are
         // logged for schema review without overwriting the past.
-        const link=links[0];
+        const link=latestLink(links);
         const reviewed=approved.find(b=>canonicalLink(b.url)===canonicalLink(link.link));
         const prior=db.prepare("SELECT retrieved_at FROM trade_books WHERE digest=?").get(reviewed?.sha256??"");
         const recheck=mode==="check" || new Date().getUTCDay()===0;
