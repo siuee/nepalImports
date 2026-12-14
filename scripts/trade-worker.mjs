@@ -4,7 +4,7 @@ import {execFileSync} from "node:child_process";
 import {isAbsolute} from "node:path";
 import {setTimeout as wait} from "node:timers/promises";
 import {openArchive} from "../lib/storage/archive.mjs";
-import {publishTrade} from "../lib/storage/trade.mjs";
+import {publishTrade,canonicalLink} from "../lib/storage/trade.mjs";
 import {indexes,discover,stageLinks} from "../lib/sources/customs.mjs";
 import approved from "../data/trade-releases.json" with {type:"json"};
 
@@ -34,12 +34,12 @@ try {
         // Restrict publication to the two reviewed periods. Unseen files are
         // logged for schema review without overwriting the past.
         const link=links[0];
-        const reviewed=approved.find(b=>b.url===link.link);
+        const reviewed=approved.find(b=>canonicalLink(b.url)===canonicalLink(link.link));
         const prior=db.prepare("SELECT retrieved_at FROM trade_books WHERE digest=?").get(reviewed?.sha256??"");
         const recheck=mode==="check" || new Date().getUTCDay()===0;
         const result=(prior || (mode==="monitor" && reviewed)) && !recheck ? {status:"link_matches_only",digest:reviewed.sha256} :
           publishTrade(db,fetchBook,link.link);
-        console.log("trade-worker",JSON.stringify({page,discovered,latestLabel:link.label,...result}));
+        console.log("trade-worker",JSON.stringify({page,discovered,latestLabel:link.label,knownLink:!!reviewed,...result}));
         if(result.status==="rejected") process.exitCode=1;
       } catch {
         console.error("trade-worker discovery unavailable",page);

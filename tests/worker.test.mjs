@@ -34,3 +34,14 @@ test("IN-08 · publish reviewed releases once, preserve verified rows through ch
     assert.equal(db.prepare("PRAGMA foreign_key_check").all().length,0);
   } finally {db.close();}
 });
+
+test("Equivalent parentheses require both identical digest and parsed content",()=>{
+  const db=openArchive(":memory:");
+  try {
+    const item=books[0], url=item.url.replace("%28","(").replace("%29",")");
+    const publish=(u)=>publishTrade(db,()=>({...item,url:u}),u);
+    assert.equal(publish(url).status,"saved");
+    assert.equal(publish(item.url).status,"unchanged");
+    assert.equal(publish(url+"?changed").status,"rejected");
+  } finally {db.close();}
+});
