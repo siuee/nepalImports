@@ -11,6 +11,8 @@ export default function Methods() {
     <p className="district-insight">Each board reports a minimum, maximum and average in Nepalese rupees per listed unit.
       A piece or bundle has no assumed weight. We keep grades and origins separate.
       Prices alone cannot establish sales volume, buyer commitments or net income.</p>
+    <p>A monthly summary needs at least 15 distinct days of the same wholesale quote. The 25th percentile takes rank ⌈days / 4⌉ in ascending order. No gaps are filled. A board comparison subtracts the second published average from the first on the same date and unit.</p>
+    <p lang="ne">मासिक सारांशका लागि एउटै उपज र एकाइको कम्तीमा १५ दिनको मूल्य चाहिन्छ। छुटेका दिनको मूल्य अनुमान गरिँदैन।</p>
     <h2>Trade and production · व्यापार र उत्पादन</h2>
     <p className="district-insight">Compare identical fiscal windows and product forms. National imports may include feed or processing inputs.
       Paddy and milled rice cannot be compared by weight without a documented recovery factor.
@@ -26,6 +28,7 @@ export default function Methods() {
       </details>
       <details><summary>Declared value and concentration · भन्सार मूल्य</summary>
         <p>Customs publishes thousands of rupees. We multiply by 1,000 before rounding. Partner value shares use unrounded source values. HHI adds the squares of these shares as fractions. We reconcile totals within one sheet pair and never count the same country's value twice.</p>
+        <p>Each trade share divides the code's declared value by the all-goods total in the same report and direction. Repeated year-to-date totals overlap. A historical crop yield uses published production and the table's area definition, including productive area where specified.</p>
         <p>For the selected records only, value divided by reported kilograms describes a border declaration. Net weight basis and HS edition await confirmation. The physical scenario uses extra saleable kilograms divided by reported imports. It caps the overlap at the original amount.</p>
       </details>
       <details><summary>Municipality, soil and climate · स्थानीय तह, माटो र हावापानी</summary>

@@ -1,5 +1,6 @@
 "use client";
 
+import {production} from "@/lib/sources/production.mjs";
 import { PhysicalScenario } from "./PhysicalScenario";
 import Link from "next/link";
 import { useState } from "react";
@@ -20,6 +21,8 @@ function researchQuestion(p) {
 }
 
 export function ProductDetailTabs({ product: p }) {
+  const rawCrop=new Map([[1,"large-cardamom"],[2,"ginger"],[3,"turmeric"],[40,"dry-chilli"]]).get(p.id);
+  const context=rawCrop && production.filter(row=>row.cropId===rawCrop);
   const [tab,setTab] = useState("Evidence");
   return <article>
     <h1 className="modal-product-name">{p.emoji} {p.name}</h1>
@@ -35,6 +38,16 @@ export function ProductDetailTabs({ product: p }) {
         <p>Verified imports, production and field suitability are unavailable for this exact product form.</p>
         <p lang="ne">यस वस्तुको आयात, उत्पादन र स्थानीय उपयुक्तताबारे पुष्टि भएको जानकारी उपलब्ध छैन।</p></>}
         {p.slug === "dried-ginger-sutho" && <Link className="crop-tag" href="/trade?hsCode=09101110">Fresh ginger context only · excludes dried ginger</Link>}
+        {context?.length>0 && <section className="evidence-panel">
+          <h2>Raw crop context · बालीको उत्पादन</h2>
+          {context.map(row=><p key={row.fiscalYear}>
+            Tanahu · {row.name} · {row.nepali} · FY {row.referencePeriod.labelBS} · {row.production.toLocaleString("en-US")} t · {row.publishedYield.toFixed(2)} t/ha ·{" "}
+            <a href={row.sourceUrl+"#page="+row.page}>{row.sourceLocator}</a> · historical, checked
+          </p>)}
+          <p>These are district crop figures. The grade, saleable share and processed output for this product are unknown.</p>
+          <p lang="ne">यी जिल्लाको बाली उत्पादनका तथ्याङ्क हुन्। यिनबाट बिक्रीयोग्य वा प्रशोधित परिमाण खुल्दैन।</p>
+          <Link href="/districts/tanahu">Check land, water and production · तनहुँ</Link>
+        </section>}
         <p className="district-insight">{researchQuestion(p)}</p>
       </>}
       {tab === "Market" && <>

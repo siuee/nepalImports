@@ -27,6 +27,7 @@ export default function TradeExplorer({rows,initial,direction,annual=false}) {
   const releases=[...new Map(rows.map(r=>[keyFor(r),r])).values()];
   const series=rows.filter(r=>r.hsCode===code && r.flow===flow);
   const row=series.find(r=>keyFor(r)===period);
+  const crop={"10059000":"maize","07019000":"potato","07020000":"tomato","07032000":"garlic","09101110":"ginger","09083110":"large-cardamom"}[code];
   const other=rows.find(r=>r.hsCode===code && r.flow!==flow && r.sourceReleaseId===row?.sourceReleaseId);
   const balance=other && (flow==="export"?1:-1)*(Number(row.rawValue)-Number(other.rawValue))*1000;
   return <section className="evidence-panel">
@@ -76,6 +77,8 @@ export default function TradeExplorer({rows,initial,direction,annual=false}) {
           <p>Before shipping, confirm specifications with an importer and verify current destination rules and certificates with the relevant authorities. A past shipment establishes no buyer commitment.</p>}
       </> : <p>No validated record for this selection. Missing coverage does not imply zero. <span lang="ne">तथ्याङ्क उपलब्ध छैन। यसलाई शून्य नमान्नुहोस्।</span></p>}
     </div>
+    {crop && <p><a href={"/api/production?geoId=district:tanahu&cropId="+crop}>Historical Tanahu crop observations · JSON</a> · <a href="/districts/tanahu">District tables</a>.
+      Crop production differs in scope, year or form. No national supply gap is inferred.</p>}
     <h3>Reported windows · प्रतिवेदन अवधि</h3>
     <p>Each row runs from Shrawan through the month shown. These periods overlap. Never add them or treat differences as individual months.</p>
     <div className="scroll" tabIndex={0}><table>

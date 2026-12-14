@@ -39,6 +39,10 @@ async function verify(browser,width) {
   await checkWidth();
   await page.goto(origin+"/districts/tanahu");
   await page.getByText(/73,244/).first().waitFor();
+  await page.getByLabel(/Harvested area/).fill("2");
+  await page.getByLabel(/Optional baseline/).fill("2");
+  await page.getByLabel(/Your assumed yield/).fill("2.5");
+  await page.getByText(/Change.*1 t/).first().waitFor();
   await checkWidth();
   await page.goto(origin+"/trade?hsCode=10059000");
   await page.waitForLoadState("networkidle");
