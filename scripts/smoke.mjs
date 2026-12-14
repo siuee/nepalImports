@@ -31,5 +31,6 @@ try {
   assert.equal(old.availability,"unavailable");
   const row = await (await fetch(origin+"/api/trade?hsCode=07031000")).json();
   assert.equal(row.data[0].quantity,51544380);
+  assert.equal(row.data.find(r => r.referencePeriod.type === "fiscal_ytd").quantity,64535180);
   console.log(routes.length+" pages and "+(checks.length+2)+" additional route checks passed");
 } finally {server.kill();}

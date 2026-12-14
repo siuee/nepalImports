@@ -8,8 +8,8 @@
 | E02 semantics | Source directory, exact board labels, units, explicit date parsing, release IDs and yearbook keys | Official geo codes, reviewed aliases and HS edition |
 | E03 storage | Migration 001, worker archive, transaction, revision, backup and restore tests | Hosted canonical store and synchronization |
 | E04 scheduler | Auth, selective retry, lease, confirmed writes, partial failures and status logs | Staging Redis, quotas, timing, monitoring and catch-up |
-| E05 market | Verified selected board values outside runtime. Birtamod offline replay successful | Original server markup, release timing and retention rights |
-| E06–07 trade | Daily job candidate for index discovery. Historical FY 2080/81 selected national import lines, API and source links | Current YTD, annual, reconciliation and HS history |
+| E05 market | Live Kalimati and Birtamod HTTP checks and temporary SQL replay passed | Other boards, release timing and retention rights |
+| E06–07 trade | Customs workbook discovery and checked HS 07031000 records for FY 2082/83 and FY 2083/84 through Kartik. Historical FY 2080/81 selection and source links | Other commodities, revisions, full annual reconciliation, HS history and unattended promotion |
 | E08–09 production and geography | Tanahu maize and wheat in district profile and API. All district and product pages resolve | Byas census, yearbook visual check, boundary vintage and independent review |
 | E10–13 farmer evidence | Public NARC demo parsed, inconsistency flagged. Weather labeled as modeled. No automated planting advice | Geofence, soil terms, critical factors, crop evidence and full pilot decision |
 | E14–16 physical planning | Blank physical scenarios in Tanahu and dried ginger local checks. Processing and storage questions labeled research | Peer selection, market history, physical displacement and documented bottlenecks |
@@ -18,7 +18,7 @@
 
 ## Tanahun / Byas pilot
 
-Current Customs workbook, Byas tables, reviewed thresholds, field assessment and evidenced enterprise lead remain blocked. Historical crop rows and a public Kailali point demonstrate limited source handling only. Birtamod demonstrates regional price validation outside the target district. The failure exercise and recovery instructions are in [testing](TESTING.md) and [operations](operations.md). None establish a Byas crop recommendation.
+Byas tables, reviewed thresholds, field assessment and evidenced enterprise lead remain blocked. Current and annual Customs records trace one grouped product to both source sheets. Historical crop rows and a public Kailali point demonstrate limited source handling only. Birtamod demonstrates regional price validation outside the target district. The failure exercise and recovery instructions are in [testing](TESTING.md) and [operations](operations.md). None establish a Byas crop recommendation.
 
 ## Verification and next gate
 

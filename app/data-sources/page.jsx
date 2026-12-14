@@ -4,13 +4,17 @@ export const dynamic = "force-dynamic";
 export const metadata = {title:"Data sources",alternates:{canonical:"/data-sources"}};
 
 export default async function Sources() {
-  const {markets,sources,yearbook} = await dataStatus();
+  const {markets,sources,yearbook,customs} = await dataStatus();
   return <main className="section" style={{paddingTop:120}}>
     <h1 className="section-title">Data sources · तथ्याङ्कका स्रोत</h1>
     <p>Market checks are scheduled daily at 05:00 UTC. Actual timing varies. Publication times are unknown.
       These records describe saved releases. Direct checks without storage do not appear here.</p>
     <Link className="crop-tag" href="/methodology">Methodology</Link>
     <Link className="crop-tag" href="/api/data-status">Status JSON</Link>
+    <h2>Customs · selected product group</h2>
+    {customs.map(r => <p key={r.sourceReleaseId} className="district-insight">
+      <a href={r.sourceUrl}>FY {r.referencePeriod.labelBS} · {r.referencePeriod.window} (XLSX)</a>
+      {" · "}{r.verification} · Retrieved {r.retrievedAt}</p>)}
     <h2>Historical records</h2>
     <p className="district-insight"><a href={yearbook.sourceUrl}>{yearbook.source}</a> · FY {yearbook.referencePeriod.labelBS}
       {" · "}{yearbook.tradeRows} import rows (Table 11.2) · {yearbook.productionRows} Tanahu crop rows (Table 1.5).

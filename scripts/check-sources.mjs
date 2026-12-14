@@ -1,3 +1,4 @@
+import {customsRecords,reviewedRecord} from "../lib/sources/customsRecords.mjs";
 // Opt-in. Public source checks only. No persistence or credentials.
 // Report availability separately from offline regression results.
 import {execFileSync} from "node:child_process";
@@ -50,12 +51,19 @@ for (const page of indexes) {
     const links = await discover(page);
     if (process.env.CHECK_WORKBOOKS === "1") {
       // These fiscal pages list the latest release first. Never infer its reporting scope.
-      await report("customs-workbook",async () => ({
-        label:links[0].label,
-        ...JSON.parse(execFileSync("python3",["scripts/check-workbooks.py",links[0].link],{
+      await report("customs-workbook",async () => {
+        const url = links[0].link;
+        const result = JSON.parse(execFileSync("python3",["scripts/check-workbooks.py",url],{
           timeout:35000,encoding:"utf8",stdio:["ignore","pipe","pipe"],
-        })),
-      }));
+        }));
+        if (result.error) return result;
+        const row = reviewedRecord({...result,url,retrievedAt:new Date().toISOString()});
+        const same = customsRecords.some(r => r.rawHash === row.rawHash && r.quantity === row.quantity &&
+          r.rawValue === row.rawValue && r.sourceLocator === row.sourceLocator &&
+          JSON.stringify(r.partners) === JSON.stringify(row.partners));
+        return {label:links[0].label,sha256:result.sha256,sourceLocator:row.sourceLocator,
+          status:same ? "unchanged" : "review_required",error:same ? undefined : "pending_release"};
+      });
     }
     return {page,links:links.length};
   });

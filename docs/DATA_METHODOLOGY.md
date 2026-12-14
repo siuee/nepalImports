@@ -13,3 +13,14 @@ A source-validated record passed the stated checks. A historical record retains 
 - Physical scenarios multiply user-entered area by assumed tonnes per hectare or fresh mass by user-entered recovery percent divided by 100. No defaults, accounts, persistence, pricing, costs, profitability or advice. Reject missing values, invalid percentages and nonpositive area.
 
 See [dictionary](data-dictionary.md), [source checks](DATA_SOURCES.md) and [limitations](KNOWN_LIMITATIONS.md).
+
+## Customs group reconciliation
+
+The official titles in cell C1 define separate windows. Row 3 distinguishes Imports_Value from Imports_Revenue and E2 supplies the scale, thousands of NPR. [Source cells](../data/customs.json) preserve raw decimal strings. Display rounds to the nearest rupee after scaling. Quantities must be whole kilograms. Confirm the HS code as an eight-character string and the entire description. Never add commodity and partner records together.
+
+| Fiscal period | Commodity sheet 5 | Partner sheet 4 | Quantity kg | Rounded value NPR |
+| --- | --- | --- | ---: | ---: |
+| 2083/84 Shrawan–Kartik, cumulative | A80:E80 | A182:F183 | 64,535,180 | 2,759,973,974 |
+| 2082/83 Shrawan–Asar, full year | A120:E120 | A393:F394 | 194,905,317 | 7,980,844,686 |
+
+For HS 07031000 only, China and India mass sum exactly to the commodity quantity in each window. Value difference must be below NPR 0.01 before display rounding to tolerate spreadsheet floating-point tails. The published all-import value cells at the end of each sheet also agree. This is a cross-table check, not an independent audit of all commodities. A short extraction cap on partner samples fails closed at six rows. A changed header, new fiscal window, hash change, extra partner or correction requires review. Do not calculate growth from these unequal windows, isolate onions from shallots or claim the value could accrue to farmers.

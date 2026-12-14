@@ -40,3 +40,40 @@ test("UX-01 · unique routes, map and sitemap coverage",() => {
   assert.equal(data.Rukum.ourId,"rukum-e");
   assert.equal(data.Nawalparasi.ourId,"nawalparasi-w");
 });
+
+import extracts from "../data/customs.json" with {type:"json"};
+import {customsRecords,reviewedRecord} from "../lib/sources/customsRecords.mjs";
+import {GET as tradeApi} from "../app/api/trade/route.js";
+
+test("Customs · independent partner and commodity records reconcile per period",async () => {
+  for (const row of customsRecords) {
+    assert.equal(row.quantity,row.partners.reduce((s,p) => s+p.quantity,0));
+    assert.equal(row.hsCode,"07031000");
+    assert.equal(row.verification,"validated");
+  }
+  const get = async suffix => (await tradeApi(new Request("https://example.org/api/trade?hsCode=07031000"+suffix))).json();
+  const all = await get("");
+  assert.equal(all.referencePeriod,null);
+  assert.equal(all.referencePeriods.length,3);
+  const annual = await get("&sourceId=np-customs&periodType=fiscal_year");
+  assert.equal(annual.data.length,1);
+  assert.equal(annual.data[0].quantity,194905317);
+  const ytd = await get("&periodType=fiscal_ytd");
+  assert.equal(ytd.data.length,1);
+  assert.equal(ytd.data[0].value,2759973974);
+});
+test("Customs · unit drift, unrecognized fiscal scope and altered totals fail closed",() => {
+  for (const change of [
+    (a,b) => { b.sample[0].E182="0"; },
+    (a,b) => { b.sample[0].F182="0"; },
+    a => { a.sample[0].C80="PCS"; },
+    a => { a.header[0].C1="annual"; },
+    a => { a.last.E4793="0"; },
+    (a,b) => { b.sample.push(b.sample[0]); },
+    a => { a.sample[0].A80="7031000"; },
+  ]) {
+    const copy = structuredClone(extracts[0]);
+    change(copy.inspection["5_Imports_By_Commodity"],copy.inspection["4_Imports_By_Commodity_Partner"]);
+    assert.throws(() => reviewedRecord(copy));
+  }
+});
