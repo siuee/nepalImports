@@ -33,3 +33,7 @@ Use Node 24, Python 3 with the standard library and an absolute persistent ARCHI
 - When a new report appears, inspect title, currency scale, HS edition, sheet totals and all selected forms. Reconcile partner sheets and check revisions. Change period and classification rules only after review. Commit approved raw cells, hash, locator, method and tests together. Retain the previous version in Git and SQLite. Never auto-approve on filename alone. On failure, inspect run status, verify the provider and rerun after recovery.
 
 Each accepted market release additionally writes a day lookup in the same Redis operation. Monthly reads use at most 31 keys. Old releases without a day entry remain absent until replay or a reviewed migration. Monitor memory, response size and command costs.
+
+## Dependencies
+
+Use Node 24 for local and CI parity. Run `npm ci --ignore-scripts --no-audit --no-fund` and `npm audit` separately. Preserve the lockfile and check the actual resolved image library. For dependency updates run the source checks, browser exercises and a clean production build. A green registry audit does not assess upstream data accuracy or deployment configuration.

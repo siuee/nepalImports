@@ -1,10 +1,10 @@
 # Verification
 
-Tested with Node 24.13.1 on Windows, Next 15.5.27, React 19.2.8. The original Next 15.5.15 production build also succeeded before edits. The GitHub checkout was reconstructed through the connector. Its starting tree matched 0904d2b1edbc8a271c2104a50ccc1fec9518b159 exactly.
+Tested with Node 24.13.1 on Windows, Next 15.5.29, React 19.2.8. The original Next 15.5.15 production build also succeeded before edits. The GitHub checkout was reconstructed through the connector. Its starting tree matched 0904d2b1edbc8a271c2104a50ccc1fec9518b159 exactly.
 
 | Command | Observed result |
 | --- | --- |
-| npm ci --offline --ignore-scripts --no-audit --no-fund with prepared local npm cache | Exit 0 after resolving cache misses. Integrity-checked locked packages. Full registry audit unavailable |
+| npm ci --offline --ignore-scripts --no-audit --no-fund with prepared local npm cache | Exit 0 after resolving cache misses. Integrity-checked locked packages. Registry access was unavailable in this baseline run. See subsequent audit below |
 | npm ls --depth=0 | Exit 0 |
 | npm run lint | Exit 0. Custom public-source audit, not ESLint. Checks legacy references, synthetic generators, catalog shape, source origins and selected unsupported claims |
 | npm test | Exit 0. 32 local passes, optional Redis service skipped locally. [Connected run](https://github.com/siuee/nepalImports/actions/runs/49239305291) passed all 33 including real Redis 7. Synthetic inputs confined to tests. Includes SQLite migration, backup, restore, SQL abort, idempotency, replay, source integrity, unknown units, BS dates, model variables, physical scenarios, YTD gaps and map identity |
@@ -38,3 +38,7 @@ Run `python tests/workbooks_test.py` for synthetic ZIP structure, path rejection
 - Local `node scripts/trade-worker.mjs seed` ran twice, exit 0, 29 rows both times. The first live worker run returned 1 after a link mismatch. After restricting equivalent URL normalization to parentheses, [the rerun](https://github.com/siuee/nepalImports/actions/runs/49239130216) completed both actual workbook comparisons with matching digests and 12 plus 17 rows. Changed links, unknown hashes, content tampering and partial writes are separate negative cases.
 - The [climate check](https://github.com/siuee/nepalImports/actions/runs/49207506603) confirmed 10,958 days. That run also recorded the rejected Pokhara quote and unavailable precise point. A [separate check](https://github.com/siuee/nepalImports/actions/runs/49237885315) retrieved Damauli's listed public point and Kawasoti rows. These are separate observations. The NSO technical-report transcription was checked for interval consistency, not independently surveyed.
 - OP-01/02 and AI-01/02 cover fixed question topics, source presence and refusal of generated inputs. No LLM was exercised. OP-05 still needs product-specific regulatory review.
+
+## Dependency maintenance
+
+The December 14 registry check became available after the original offline run. Updating only Next to 15.5.28 left the old sharp selection in place and the registry reported 10 affected packages. Next 15.5.29, sharp 0.35.5 and explicit transitive overrides now resolve together. The subsequent full npm audit JSON reported zero known vulnerabilities. Local source and unit tests passed under this selection. Repeat audit against the lockfile and run the browser and live adapter checks on each dependency change. Do not remove the overrides until upstream resolutions and tests support it.
