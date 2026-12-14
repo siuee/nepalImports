@@ -165,3 +165,33 @@ test("Customs discovery stages only approved links and ignores duplicates",async
     await assert.rejects(discover("https://example.org"));
   } finally {db.close();}
 });
+
+import { execFileSync } from "node:child_process";
+
+test("Redis server · atomic publish, replay and lease ownership", {
+  skip: !process.env.TEST_REDIS_CONTAINER,
+},async () => {
+  const id = process.env.TEST_REDIS_CONTAINER;
+  assert.match(id,/^[a-f0-9]{12,64}$/);
+  // Ephemeral CI service only. No access to a hosted Redis account.
+  const cmd = (...args) => JSON.parse(execFileSync("docker",["exec",id,"redis-cli","--json",...args],{encoding:"utf8"}));
+  const store = snapshotStore({
+    set:async (k,v,opts) => cmd("SET",k,typeof v === "string" ? v : JSON.stringify(v),...(opts ? ["NX","EX",String(opts.ex)] : [])),
+    get:async k => JSON.parse(cmd("GET",k)),
+    eval:async (script,keys,args) => cmd("EVAL",script,String(keys.length),...keys,...args),
+  });
+  const run = fetcher => runRefresh({store,targets:[kal],fetcher});
+  const a = parse(kal);
+  assert.equal((await run(() => a)).savedSnapshots,1);
+  assert.equal((await run(() => a)).unchanged,1);
+  const revision = parse(kal,10,undefined,"15");
+  assert.equal((await run(() => revision)).savedSnapshots,1);
+  assert.equal((await run(() => a)).kalimati.error,"replay");
+  assert.equal((await store.read(kal)).sourceReleaseId,revision.sourceReleaseId);
+  assert.ok(await store.claim("owner"));
+  assert.equal((await run(() => a)).status,"busy");
+  assert.equal((await store.setSnapshotResult(kal,a,revision,"other")).error,"lost_lease");
+  await store.release("other");
+  assert.equal(await store.claim("other"),false);
+  await store.release("owner");
+});
