@@ -1,6 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  // This site uses no Next image transforms. Keep the optimizer disabled.
+  images: { unoptimized: true },
   reactStrictMode: true,
   transpilePackages: ["nepal-district-map"],
 
