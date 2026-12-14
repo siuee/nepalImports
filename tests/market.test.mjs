@@ -180,6 +180,7 @@ test("Redis server · atomic publish, replay and lease ownership", {
   const store = snapshotStore({
     set:async (k,v,opts) => cmd("SET",k,typeof v === "string" ? v : JSON.stringify(v),...(opts ? ["NX","EX",String(opts.ex)] : [])),
     get:async k => JSON.parse(cmd("GET",k)),
+    mget:async (...keys) => cmd("MGET",...keys).map(v=>JSON.parse(v)),
     eval:async (script,keys,args) => cmd("EVAL",script,String(keys.length),...keys,...args),
   });
   const run = fetcher => runRefresh({store,targets:[kal],fetcher});
@@ -190,10 +191,27 @@ test("Redis server · atomic publish, replay and lease ownership", {
   assert.equal((await run(() => revision)).savedSnapshots,1);
   assert.equal((await run(() => a)).kalimati.error,"replay");
   assert.equal((await store.read(kal)).sourceReleaseId,revision.sourceReleaseId);
+  assert.deepEqual(await store.history(kal,["2024-02-28","2024-02-29"]),[revision]);
   assert.ok(await store.claim("owner"));
   assert.equal((await run(() => a)).status,"busy");
   assert.equal((await store.setSnapshotResult(kal,a,revision,"other")).error,"lost_lease");
   await store.release("other");
   assert.equal(await store.claim("other"),false);
   await store.release("owner");
+});
+
+import {history,calendar,summarize} from "../lib/analytics/history.mjs";
+test("MK-05 · sparse history, exact units, no repeated days or stale aliases",async()=>{
+  const days=calendar("2024-02");
+  assert.equal(days.length,29);
+  const rows=days.map((day,i)=>parseMarket(kal,fixture(kal,10,day,String(i%20)).replace("fixture0","अदुवा")));
+  const series=(values,unit="kg")=>summarize(kal,days,"ginger-unspecified",unit,values);
+  assert.equal(series(rows.slice(0,14)).statistics,null);
+  assert.deepEqual(series(rows.slice(0,16)).statistics,{median:7.5,low:0,high:15});
+  assert.equal(series(rows,"piece").observedDays,0);
+  assert.throws(()=>series([rows[0],rows[0]]));
+  const req=new Request("https://example.org/?market=kalimati&month=2024-02&commodityId=ginger-unspecified&unit=kg");
+  assert.equal((await history(req,null)).status,503);
+  assert.equal((await history(new Request(req.url+"&unit=kg"),null)).status,400);
+  assert.equal((await (await history(req,{history:async()=>rows})).json()).observedDays,29);
 });
