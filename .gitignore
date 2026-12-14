@@ -32,3 +32,7 @@ next-env.d.ts
 
 # testing
 coverage
+
+# Local worker archives
+*.sqlite*
+*.db

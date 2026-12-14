@@ -117,3 +117,51 @@ test("SEC-01/02 · allowlist, size, redirect, type, markup and board transport",
   }
   assert.throws(() => parseMarket(kal,fixture(kal).replace("fixture0","&lt;script&gt;")));
 });
+
+import {openArchive,ingest} from "../lib/storage/archive.mjs";
+import {backup} from "node:sqlite";
+import {mkdtempSync,rmSync} from "node:fs";
+import {join} from "node:path";
+import {tmpdir} from "node:os";
+import {indexes,discover,stageLinks} from "../lib/sources/customs.mjs";
+
+test("Migration, revision history, failed SQL transaction and restored backup",async () => {
+  const dir = mkdtempSync(join(tmpdir(),"ni-archive-"));
+  const db = openArchive(":memory:");
+  const ingestOne = fn => ingest(db,kal,fn);
+  try {
+    const a = parse(kal);
+    assert.equal((await ingestOne(() => a)).status,"saved");
+    assert.equal((await ingestOne(() => a)).status,"unchanged");
+    assert.equal((await ingestOne(() => parse(kal,10,undefined,"11"))).status,"saved");
+    assert.equal((await ingestOne(() => a)).reason,"replay");
+    assert.equal((await ingestOne(() => {throw Error("private") })).reason,"ingestion_failure");
+    db.exec("CREATE TRIGGER fail BEFORE INSERT ON quotes BEGIN SELECT RAISE(ABORT,'sql fault'); END");
+    assert.equal((await ingestOne(() => parse(kal,10,"2024-03-01"))).status,"rejected");
+    const dest = join(dir,"backup.sqlite");
+    await backup(db,dest);
+    const restored = openArchive(dest);
+    try {
+      assert.equal(restored.prepare("PRAGMA integrity_check").get().integrity_check,"ok");
+      assert.equal(restored.prepare("SELECT count(*) n FROM releases").get().n,2);
+      assert.equal(restored.prepare("SELECT count(*) n FROM quotes").get().n,20);
+      assert.equal(restored.prepare("SELECT count(*) n FROM accepted_days").get().n,1);
+      assert.equal(restored.prepare("SELECT count(*) n FROM runs WHERE status='rejected'").get().n,3);
+      assert.equal(restored.prepare("SELECT avg_npr FROM quotes JOIN accepted_days USING(release_id)").get().avg_npr,11);
+    } finally {restored.close();}
+  } finally {db.close(); rmSync(dir,{recursive:true,force:true});}
+});
+
+test("Customs discovery stages only approved links and ignores duplicates",async () => {
+  const db = openArchive(":memory:");
+  const transport = host => async () => new Response('<a href="https://'+host+'/media/files/test.xlsx">कार्तिकसम्म</a>',
+    {headers:{"content-type":"text/html"}});
+  try {
+    const links = await discover(indexes[0],transport("giwmscdnone.gov.np"));
+    assert.equal(stageLinks(db,links),1);
+    assert.equal(stageLinks(db,links),0);
+    assert.equal(db.prepare("SELECT review FROM discoveries").get().review,"pending");
+    await assert.rejects(discover(indexes[0],transport("example.org")));
+    await assert.rejects(discover("https://example.org"));
+  } finally {db.close();}
+});

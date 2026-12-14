@@ -1,0 +1,35 @@
+// Run against the just-built app on a local port. No authenticated requests.
+import {spawn} from "node:child_process";
+import {setTimeout as wait} from "node:timers/promises";
+import assert from "node:assert/strict";
+import {DISTRICTS,PRODUCTS} from "../data/db.js";
+
+const port = 31978;
+const origin = "http://127.0.0.1:"+port;
+const server = spawn(process.execPath,["node_modules/next/dist/bin/next","start","-H","127.0.0.1","-p",String(port)],
+  {windowsHide:true,stdio:"inherit",env:{...process.env,UPSTASH_REDIS_REST_URL:"",UPSTASH_REDIS_REST_TOKEN:"",CRON_SECRET:""}});
+try {
+  for (let i=0;i<80;i++) {
+    assert.equal(server.exitCode,null);
+    if (await fetch(origin).then(r => r.ok,() => false)) break;
+    await wait(250);
+  }
+  const routes = ["/","/methodology","/data-sources",...DISTRICTS.map(r=>"/districts/"+r.slug),...PRODUCTS.map(r=>"/products/"+r.slug)];
+  for (const path of routes) {
+    const res = await fetch(origin+path);
+    assert.equal(res.status,200,path);
+    const html = await res.text();
+    assert.doesNotMatch(html,/394 billion|Opportunity Score|indefinite shelf|25x average|Import Bill|World Bank mock|Live Data|\uFFFD/i,path);
+    if (path === "/") assert.match(html,/07031000/);
+    if (path === "/districts/tanahu") assert.match(html,/73,243/);
+  }
+  const checks = [["/sitemap.xml",200],["/api/data-status",200],["/api/cron/refresh-prices",401],
+    ["/api/prices?source=invalid",400],["/api/live/ampis?market=no",400],["/api/live/weather?id=constructor",400],
+    ["/products/constructor",404],["/districts/bad-id",404],["/api/production?geoId=district:tanahu",200]];
+  for (const [path,expected] of checks) assert.equal((await fetch(origin+path)).status,expected,path);
+  const old = await (await fetch(origin+"/api/premium-prices")).json();
+  assert.equal(old.availability,"unavailable");
+  const row = await (await fetch(origin+"/api/trade?hsCode=07031000")).json();
+  assert.equal(row.data[0].quantity,51544380);
+  console.log(routes.length+" pages and "+(checks.length+2)+" additional route checks passed");
+} finally {server.kill();}

@@ -6,7 +6,7 @@ import { registry } from "../lib/sources/registry.mjs";
 
 for (const folder of ["app","components","lib","data","scripts"]) {
   for (const path of readdirSync(folder,{recursive:true})) {
-    if (!/\.(jsx?|json|mjs)$/.test(path) || path === "audit.mjs") continue;
+    if (!/\.(jsx?|json|mjs)$/.test(path) || (folder === "scripts" && ["audit.mjs","smoke.mjs"].includes(path))) continue;
     const text = readFileSync(folder + "/" + path,"utf8");
     assert.doesNotMatch(text,/Math\.random|premiumPricesDB|growingGuides|marketData\.json|nepalImportsByHs|tepcForeignTrade|dangerouslySetInnerHTML|\/fixtures?\/|\/tests\//,path);
     assert.doesNotMatch(text,/opportunity score|guaranteed buyers|farm gate price —|394 billion|annualImportNPR|\.multiplier|\.usaPrice|\.indiaPrice|\.auPrice|\.shelf\b|\.score\b|today&apos;s wholesale/i,path);
