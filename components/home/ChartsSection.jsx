@@ -1,10 +1,12 @@
+import { TradeTable } from "@/components/Yearbook";
 import Link from "next/link";
 
 export function ChartsSection() {
   return <section id="charts" className="section charts-section">
     <div className="section-eyebrow">National trade · वैदेशिक व्यापार</div>
     <h2 className="section-title">What Nepal imports</h2>
-    <p className="charts-live-note">Verified totals are unavailable here. Customs publishes cumulative fiscal reports.
+    <TradeTable />
+    <p className="charts-live-note">Current fiscal totals are awaiting review. Customs publishes cumulative fiscal reports.
       For a year-to-date comparison, compare the same months across years. Adding consecutive reports would count earlier months twice.</p>
     <p lang="ne">भन्सारको राष्ट्रिय आयात तथ्याङ्कले कुनै जिल्लाको खपत वा किसानको आम्दानी देखाउँदैन।</p>
     <a className="crop-tag" href="https://customs.gov.np/content/1139/ftskkksss/">Customs · FY 2083/84 reports</a>

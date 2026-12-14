@@ -254,7 +254,7 @@ export function MarketSection() {
                   {data.source}
                 </a>
                 {" · "}
-                {data.referenceDate} · {data.freshness} · validated · {data.degraded ? "refresh failed · " : ""}Retrieved {new Date(data.fetchedAt).toLocaleString("en-NP", { timeZone: "Asia/Kathmandu" })}
+                {data.referenceDate} · {data.freshness} · validated · {data.degraded ? "check source status · " : ""}Retrieved {new Date(data.fetchedAt).toLocaleString("en-NP", { timeZone: "Asia/Kathmandu" })}
                 {data.fromCache ? (
                   <>
                     {" · "}

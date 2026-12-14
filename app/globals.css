@@ -1662,3 +1662,9 @@ a.opp-card-link {
   .live-strip {padding:36px 20px}
   .live-strip-inner {grid-template-columns:1fr}
 }
+
+.evidence-table {width:100%;border-collapse:collapse;margin:1.5rem 0;color:var(--t2)}
+.evidence-table caption {text-align:left;padding:1rem 0;color:var(--t3)}
+.evidence-table th,.evidence-table td {padding:1rem .75rem;text-align:left;border-bottom:1px solid rgba(167,139,250,.22)}
+.evidence-table td {font-variant-numeric:tabular-nums;white-space:nowrap}
+.evidence-table .opp-track {margin-top:.4rem}

@@ -1,0 +1,42 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {trade,production,query,yearbook,productionRow,tradeRow} from "../lib/sources/yearbook.mjs";
+import {DISTRICTS,PRODUCTS} from "../data/db.js";
+import {buildMapData} from "../lib/nepalDistrictLookup.js";
+import {readFileSync} from "node:fs";
+
+test("TR-08 · original grouped codes, thousands and period are preserved",() => {
+  const row = trade.find(r => r.hsCode === "07031000");
+  assert.equal(row.value,2153633000);
+  assert.equal(row.quantity,51544380);
+  assert.equal(row.hsEdition,null);
+  assert.equal(row.referencePeriod.type,"fiscal_year");
+  assert.equal(row.freshness,"historical");
+  assert.throws(() => tradeRow([7031000,"onion","Onion","",2,12]));
+  assert.equal(new Set(trade.map(r => r.hsCode)).size,trade.length);
+  for (const r of [...trade,...production]) {
+    assert.equal(r.sourceUrl,yearbook.sourceUrl);
+    assert.match(r.sourceLocator,/Table/);
+    assert.equal(r.verification,"validated");
+    assert.equal(r.referencePeriod.labelBS,"2080/81");
+  }
+});
+test("AG-01/02 · published yield cross-check, no fabricated Byas estimate",async () => {
+  assert.throws(() => productionRow(["maize","maize","",0,5,1]));
+  assert.throws(() => productionRow(["maize","maize","",2,5,5]));
+  for (const r of production) assert.equal(Number((r.production/r.area).toFixed(2)),r.publishedYield);
+  const run = q => query(production,["geoId","cropId"],new Request("https://example.org/?"+q));
+  assert.equal((await run("geoId=municipality:byas").json()).availability,"unavailable");
+  assert.equal((await run("cropId=wheat").json()).data.length,1);
+  assert.equal(run("foo=x").status,400);
+});
+test("UX-01 · unique routes, map and sitemap coverage",() => {
+  const xml = readFileSync("public/sitemap.xml","utf8");
+  for (const [group,rows] of [["districts",DISTRICTS],["products",PRODUCTS]]) {
+    for (const r of rows) assert.ok(xml.includes("/"+group+"/"+r.slug+"</loc>"));
+  }
+  const data = buildMapData();
+  assert.deepEqual(new Set(Object.values(data).map(r => r.ourId)),new Set(DISTRICTS.map(r => r.id)));
+  assert.equal(data.Rukum.ourId,"rukum-e");
+  assert.equal(data.Nawalparasi.ourId,"nawalparasi-w");
+});
