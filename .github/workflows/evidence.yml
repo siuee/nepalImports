@@ -40,6 +40,8 @@ jobs:
         run: node scripts/check-sources.mjs
       - name: Inspect pilot data
         if: github.event_name == 'push' && contains(github.event.head_commit.message, '[pilot-check]')
+        env:
+          SKIP_BOOKS: ${{ contains(github.event.head_commit.message, '[skip-books]') && '1' || '0' }}
         run: node scripts/check-pilot.mjs
       - run: npm run build
       - run: git diff --exit-code -- public/sitemap.xml public/robots.txt
