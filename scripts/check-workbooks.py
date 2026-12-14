@@ -31,8 +31,8 @@ def checked_xml(archive, name):
     return xml
 
 
-def preview(archive, sheets):
-    """Only the import sheets. Return bounded audit fields, never full tables."""
+def preview(archive, sheets, pilot=False):
+    """Only selected trade sheets. Return bounded audit fields, never full tables."""
     rels = ET.fromstring(checked_xml(archive, "xl/_rels/workbook.xml.rels"))
     refs = {r.get("Id"): r.get("Target") for r in rels if not r.get("TargetMode")}
     shared = []
@@ -46,7 +46,7 @@ def preview(archive, sheets):
     reports = {}
     for sheet in sheets:
         name = sheet.get("name", "")
-        if not re.match(r"^[45]_Imports_By_Commodity(_Partner)?$", name, re.I):
+        if not re.match(r"^[45]_Imports_By_Commodity(_Partner)?$", name, re.I) and not (pilot and "export" in name.lower() and "commod" in name.lower()):
             continue
         key = sheet.get("{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id")
         target = refs[key].removeprefix("/xl/")
@@ -74,7 +74,8 @@ def preview(archive, sheets):
             if cells:
                 if rows <= 5:
                     header.append(cells)
-                if "07031000" in cells.values() and len(sample) < 6:
+                selected = any(re.fullmatch(r"07011000|07019000|07020000|07031000|07032000|100590\d\d|100199\d\d|091011\d\d|090831\d\d|090832\d\d", x) for x in cells.values())
+                if (pilot and selected and len(sample) < 150) or (not pilot and "07031000" in cells.values() and len(sample) < 6):
                     sample.append(cells)
                 last = cells
             el.clear()
@@ -82,7 +83,7 @@ def preview(archive, sheets):
     return reports
 
 
-def inspect_workbook(raw):
+def inspect_workbook(raw, pilot=False):
     with ZipFile(BytesIO(raw)) as archive:
         entries = archive.infolist()
         require(0 < len(entries) <= 1000 and sum(x.file_size for x in entries) <= 256 * MIB)
@@ -100,11 +101,11 @@ def inspect_workbook(raw):
         root = ET.fromstring(xml)
         sheets = root.findall("./{*}sheets/{*}sheet")
         require(0 < len(sheets) <= 200)
-        return {"inspection": preview(archive,sheets), "bytes": len(raw), "sha256": sha256(raw).hexdigest(), "sheetCount": len(sheets),
+        return {"inspection": preview(archive,sheets,pilot), "bytes": len(raw), "sha256": sha256(raw).hexdigest(), "sheetCount": len(sheets),
                 "sheets": [s.get("name", "")[:40] for s in sheets[:16]]}
 
 
-def inspect_url(link):
+def inspect_url(link, pilot=False):
     u = urlsplit(link)
     require(u.scheme == "https" and u.netloc == "giwmscdnone.gov.np")
     require(not u.query and not u.fragment and u.path.startswith("/media/files/") and u.path.lower().endswith(".xlsx"))
@@ -113,12 +114,12 @@ def inspect_url(link):
         require(response.status == 200 and response.headers.get_content_type() in {XLSX, "application/octet-stream"})
         raw = response.read(24 * MIB + 1)
         require(len(raw) <= 24 * MIB and raw.startswith(b"PK"))
-        return inspect_workbook(raw)
+        return inspect_workbook(raw, pilot)
 
 
 if __name__ == "__main__":
     try:
-        print(json.dumps(inspect_url(sys.argv[1]),ensure_ascii=True))
+        print(json.dumps(inspect_url(sys.argv[1], "--pilot" in sys.argv),ensure_ascii=True))
     except (URLError, HTTPError) as error:
         print(json.dumps({"error": "http", "status": getattr(error, "code", None)}))
     except Exception as error:
