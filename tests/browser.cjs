@@ -35,7 +35,15 @@ async function verify(browser,width) {
   await page.locator("#local button[type=reset]").click();
   assert.equal(await page.locator('[name="ph"]').count(),0);
   assert.equal(privateRequests.length,0);
-  const checkWidth=async()=>assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,"page overflow "+width);
+  const checkWidth=async()=>{
+    const layout=await page.evaluate(()=>({
+      extra:document.documentElement.scrollWidth-innerWidth,
+      outside:[...document.querySelectorAll("body *")].filter(el=>el.getBoundingClientRect().right>innerWidth+1 &&
+        !el.closest(".scroll, [style*='overflow']"))
+        .slice(0,16).map(el=>[el.tagName,el.getAttribute("class"),Math.round(el.getBoundingClientRect().right)])
+    }));
+    assert.ok(layout.extra<=1,"page overflow "+width+" "+JSON.stringify(layout));
+  };
   await checkWidth();
   await page.goto(origin+"/districts/tanahu");
   await page.getByText(/73,244/).first().waitFor();
