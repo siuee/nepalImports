@@ -235,3 +235,21 @@ test("MK-06 · match only same date, exact label, unique variant, unit and separ
   archived.unmapped++;
   assert.equal(validateRelease(amp,archived).items[0].catalogMatch,false);
 });
+
+test("A provider cooldown pauses sibling boards, preserves other sources and prevents immediate retry",async()=>{
+  const store=memory();
+  const calls=[];
+  const fetcher=async b=>{
+    calls.push(b);
+    if (b===kal) return parse(kal);
+    return fetchBoard(b,async()=>new Response("",{status:429,headers:{"Retry-After":"120"}}));
+  };
+  const run=()=>runRefresh({store,targets:[amp,boards[2],kal],fetcher,gapMs:0});
+  const a=await run();
+  assert.equal(a.status,"partial");
+  assert.equal(a.ampis[1].deferred,true);
+  assert.ok(Date.parse(a.ampis[1].retryAt)>Date.now());
+  assert.deepEqual(calls,[amp,kal]);
+  await run();
+  assert.deepEqual(calls,[amp,kal,kal]);
+});

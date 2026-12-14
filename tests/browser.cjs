@@ -54,6 +54,27 @@ async function verify(browser,width) {
   await filters.first().selectOption("09083110");
   await page.getByText(/6,395,842 kg/).first().waitFor();
   await checkWidth();
+  const boards=require("../data/ampisMarkets.json");
+  await page.route("**/api/prices?*",route=>{
+    // UI fixture only. Real board parsing is tested separately.
+    const url=new URL(route.request().url());
+    const market=boards.find(m=>m.id===url.searchParams.get("market"));
+    if (!market) return route.fulfill({status:503,json:{message:"Fixture unavailable"}});
+    return route.fulfill({json:{market,ok:true,sourceId:"np-ampis",source:"AMPIS",sourceUrl:origin+"/",
+      quoteStage:"wholesale",currency:"NPR",verification:"validated",freshness:"stale",referenceDate:"2024-02-29",
+      fetchedAt:"2024-02-29T12:00:00.000Z",sourceReleaseId:"fixture-"+market.id,count:1,unmapped:0,
+      items:[{catalogMatch:true,cat:"vegetable",commodity:"fixture",englishLabel:"Fixture",commodityId:"fixture",unit:"kg",
+        minimum:1,maximum:20,average:market.id===boards[0].id?15:10,sourceLocator:"fixture row"}]}});
+  });
+  await page.goto(origin+"/#market");
+  await page.getByLabel("Select market or region").selectOption(boards[0].id);
+  await page.locator("summary").filter({hasText:"Compare wholesale boards"}).click();
+  await page.locator("select[name=market]").selectOption(boards[4].id);
+  await page.getByRole("button",{name:/Compare ·/}).click();
+  await page.getByRole("cell",{name:"5",exact:true}).first().waitFor();
+  await page.locator("summary").filter({hasText:"How much onion"}).click();
+  await page.getByText(/194,905,317 kg/).first().waitFor();
+  await checkWidth();
   assert.deepEqual(errors,[]);
   console.log("Field privacy, reset, evidence gates and trade filters passed",width);
   await page.close();
