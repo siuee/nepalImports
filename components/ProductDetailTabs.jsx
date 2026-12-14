@@ -1,5 +1,6 @@
 "use client";
 
+import { PhysicalScenario } from "./PhysicalScenario";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -40,6 +41,7 @@ export function ProductDetailTabs({ product: p }) {
       </>}
       {tab === "Local checks" && <>
         <p>{researchQuestion(p)}</p>
+        {p.slug === "dried-ginger-sutho" && <PhysicalScenario drying />}
         <p>Ask for dated purchase records and quality specifications. Check transport, storage and rejection conditions before relying on a buyer.</p>
         <Link className="crop-tag" href="/#map">District profiles</Link>
       </>}

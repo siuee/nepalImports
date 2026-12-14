@@ -1,3 +1,4 @@
+import { PhysicalScenario } from "./PhysicalScenario";
 import { yearbook,trade,production } from "@/lib/sources/yearbook.mjs";
 
 const number = n => n.toLocaleString("en-US");
@@ -46,6 +47,7 @@ export function TanahuProduction() {
       The reason is unknown. The report labels area without specifying harvested area.
       These district figures cannot establish Byas output or field suitability.</p>
     <p lang="ne">यी पुराना तथ्याङ्क तनहुँ जिल्लाभरिका हुन्। यिनबाट व्यास नगरपालिकाको उत्पादन वा तपाईंको खेतको उब्जनी तय गर्न सकिँदैन।</p>
+    <PhysicalScenario />
     <a className="crop-tag" href="/api/production?geoId=district:tanahu">View source fields</a>
   </>;
 }
