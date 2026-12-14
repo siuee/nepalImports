@@ -46,6 +46,9 @@ jobs:
       - name: Validate public Gandaki reference locations
         if: github.event_name == 'push' && contains(github.event.head_commit.message, '[gandaki-check]')
         run: node scripts/gandaki.mjs
+      - name: Reconcile official trade releases in temporary SQLite
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[trade-worker]')
+        run: node scripts/trade-worker.mjs check
       - run: npm run build
       - run: git diff --exit-code -- public/sitemap.xml public/robots.txt
       - run: npm run smoke

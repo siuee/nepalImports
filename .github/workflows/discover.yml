@@ -1,0 +1,26 @@
+name: Monitor official Customs releases
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 6 * * *"
+permissions:
+  contents: read
+concurrency:
+  group: official-customs-discovery
+  cancel-in-progress: false
+jobs:
+  discovery:
+    if: github.event_name == 'workflow_dispatch' || vars.ENABLE_CUSTOMS_DISCOVERY == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Check reviewed rows against discovery
+        run: node scripts/trade-worker.mjs monitor
