@@ -6,6 +6,8 @@ export function ChartsSection() {
   return <section id="charts" className="section charts-section">
     <div className="section-eyebrow">National trade · वैदेशिक व्यापार</div>
     <h2 className="section-title">What Nepal imports</h2>
+    <Link className="crop-tag" href="/trade">Explore imports and exports · आयात र निर्यात</Link>
+    <Link className="crop-tag" href="/districts/tanahu">Explore Tanahu · तनहुँ</Link>
     <CustomsTable />
     <h3>Earlier yearbook selection · ऐतिहासिक विवरण</h3>
     <TradeTable />

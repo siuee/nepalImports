@@ -11,10 +11,10 @@ export default async function Sources() {
       These records describe saved releases. Direct checks without storage do not appear here.</p>
     <Link className="crop-tag" href="/methodology">Methodology</Link>
     <Link className="crop-tag" href="/api/data-status">Status JSON</Link>
-    <h2>Customs · selected product group</h2>
+    <h2>Customs · selected imports and exports</h2>
     {customs.map(r => <p key={r.sourceReleaseId} className="district-insight">
       <a href={r.sourceUrl}>FY {r.referencePeriod.labelBS} · {r.referencePeriod.window} (XLSX)</a>
-      {" · "}{r.verification} · Retrieved {r.retrievedAt}</p>)}
+      {" · "}{r.rows} records · {r.verification} · Retrieved {r.retrievedAt}</p>)}
     <h2>Historical records</h2>
     <p className="district-insight"><a href={yearbook.sourceUrl}>{yearbook.source}</a> · FY {yearbook.referencePeriod.labelBS}
       {" · "}{yearbook.tradeRows} import rows (Table 11.2) · {yearbook.productionRows} Tanahu crop rows (Table 1.5).

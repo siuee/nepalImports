@@ -1,5 +1,5 @@
 import { trade,query } from "../../../lib/sources/yearbook.mjs";
-import { customsRecords } from "../../../lib/sources/customsRecords.mjs";
+import { records } from "../../../lib/sources/trade.mjs";
 export function GET(request) {
-  return query([...trade,...customsRecords],["commodityId","hsCode","geoId","periodType","sourceId"],request);
+  return query([...trade,...records],["commodityId","hsCode","geoId","periodType","sourceId","flow"],request);
 }

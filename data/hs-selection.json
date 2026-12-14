@@ -1,0 +1,79 @@
+{
+ "10059000": [
+  "maize-nonseed",
+  "Maize",
+  "मकै",
+  "excludes seed, end use unknown",
+  "Maize (corn) (excl seed)"
+ ],
+ "07011000": [
+  "potato-seed-fresh-chilled",
+  "Seed potatoes",
+  "बीउ आलु",
+  "seed",
+  "Seed potatoes fresh or chilled"
+ ],
+ "07019000": [
+  "potato-other-fresh-chilled",
+  "Other potatoes",
+  "अन्य आलु",
+  "fresh or chilled",
+  "Other potatoes, fresh or chilled"
+ ],
+ "07020000": [
+  "tomato-fresh-chilled",
+  "Tomatoes",
+  "गोलभेँडा",
+  "fresh or chilled",
+  "Tomatoes fresh or chilled"
+ ],
+ "07031000": [
+  "onion-shallot-fresh-chilled",
+  "Onions and shallots",
+  "प्याज र साना प्याज",
+  "fresh or chilled",
+  "Onions and shallots, fresh or chilled"
+ ],
+ "07032000": [
+  "garlic-fresh-chilled",
+  "Garlic",
+  "लसुन",
+  "fresh or chilled",
+  "Garlic, fresh or chilled"
+ ],
+ "09083110": [
+  "large-cardamom-whole",
+  "Large cardamom",
+  "ठूलो अलैँची",
+  "whole",
+  "Big Cardamon (Alaichi) neither crushed nor ground"
+ ],
+ "09083120": [
+  "small-cardamom-whole",
+  "Small cardamom",
+  "सुकुमेल",
+  "whole",
+  "Small Cardamon (Sukumel) neither crushed nor ground"
+ ],
+ "09083220": [
+  "small-cardamom-ground",
+  "Small cardamom",
+  "सुकुमेल",
+  "crushed or ground",
+  "Small Cardamon (Sukumel) crushed or ground ."
+ ],
+ "09101110": [
+  "ginger-fresh",
+  "Fresh ginger",
+  "ताजा अदुवा",
+  "fresh, unground",
+  "Fresh Ginger nither crushed nor ground"
+ ],
+ "09083210": [
+  "large-cardamom-ground",
+  "Large cardamom",
+  "ठूलो अलैँची",
+  "crushed or ground",
+  "Big Cardamon (Alaichi) crushed or ground"
+ ]
+}

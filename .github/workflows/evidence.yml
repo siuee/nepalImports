@@ -43,6 +43,9 @@ jobs:
         env:
           SKIP_BOOKS: ${{ contains(github.event.head_commit.message, '[skip-books]') && '1' || '0' }}
         run: node scripts/check-pilot.mjs
+      - name: Validate public Gandaki reference locations
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[gandaki-check]')
+        run: node scripts/gandaki.mjs
       - run: npm run build
       - run: git diff --exit-code -- public/sitemap.xml public/robots.txt
       - run: npm run smoke

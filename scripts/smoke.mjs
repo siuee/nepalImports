@@ -14,7 +14,7 @@ try {
     if (await fetch(origin).then(r => r.ok,() => false)) break;
     await wait(250);
   }
-  const routes = ["/","/methodology","/data-sources",...DISTRICTS.map(r=>"/districts/"+r.slug),...PRODUCTS.map(r=>"/products/"+r.slug)];
+  const routes = ["/","/trade","/methodology","/data-sources",...DISTRICTS.map(r=>"/districts/"+r.slug),...PRODUCTS.map(r=>"/products/"+r.slug)];
   for (const path of routes) {
     const res = await fetch(origin+path);
     assert.equal(res.status,200,path);
@@ -27,10 +27,12 @@ try {
     ["/api/prices?source=invalid",400],["/api/live/ampis?market=no",400],["/api/live/weather?id=constructor",400],
     ["/products/constructor",404],["/districts/bad-id",404],["/api/production?geoId=district:tanahu",200]];
   for (const [path,expected] of checks) assert.equal((await fetch(origin+path)).status,expected,path);
+  const maize=await (await fetch(origin+"/api/trade?flow=import&hsCode=10059000")).json();
+  assert.equal(maize.data.length,2);
   const old = await (await fetch(origin+"/api/premium-prices")).json();
   assert.equal(old.availability,"unavailable");
   const row = await (await fetch(origin+"/api/trade?hsCode=07031000")).json();
   assert.equal(row.data[0].quantity,51544380);
   assert.equal(row.data.find(r => r.referencePeriod.type === "fiscal_ytd").quantity,64535180);
-  console.log(routes.length+" pages and "+(checks.length+2)+" additional route checks passed");
+  console.log(routes.length+" pages and "+(checks.length+3)+" additional route checks passed");
 } finally {server.kill();}

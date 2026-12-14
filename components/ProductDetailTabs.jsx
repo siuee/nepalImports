@@ -31,8 +31,10 @@ export function ProductDetailTabs({ product: p }) {
     </div>
     <div className="modal-tab-pane active">
       {tab === "Evidence" && <>
+        {p.slug === "large-cardamom" ? <Link className="crop-tag" href="/trade?hsCode=09083110">Whole large cardamom · imports and exports</Link> : <>
         <p>Verified imports, production and field suitability are unavailable for this exact product form.</p>
-        <p lang="ne">यस वस्तुको आयात, उत्पादन र स्थानीय उपयुक्तताबारे पुष्टि भएको जानकारी उपलब्ध छैन।</p>
+        <p lang="ne">यस वस्तुको आयात, उत्पादन र स्थानीय उपयुक्तताबारे पुष्टि भएको जानकारी उपलब्ध छैन।</p></>}
+        {p.slug === "dried-ginger-sutho" && <Link className="crop-tag" href="/trade?hsCode=09101110">Fresh ginger context only · excludes dried ginger</Link>}
         <p className="district-insight">{researchQuestion(p)}</p>
       </>}
       {tab === "Market" && <>

@@ -19,7 +19,7 @@ const { DISTRICTS, PRODUCTS } = await import(pathToFileURL(join(root, "data/db.j
 
 
 const entries = [
-  ...["methodology", "data-sources"].map(path => ({ loc: `${siteUrl}/${path}`, changefreq: "weekly", priority: "0.7" })),
+  ...["trade", "methodology", "data-sources"].map(path => ({ loc: `${siteUrl}/${path}`, changefreq: "weekly", priority: "0.7" })),
   { loc: `${siteUrl}/`, changefreq: "daily", priority: "1.0" },
   ...PRODUCTS.map((p) => ({
     loc: `${siteUrl}/products/${p.slug}`,
