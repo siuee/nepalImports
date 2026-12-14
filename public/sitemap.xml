@@ -21,6 +21,56 @@
     <priority>1.0</priority>
   </url>
   <url>
+    <loc>https://nepal-imports.vercel.app/municipalities/40701</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nepal-imports.vercel.app/municipalities/40702</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nepal-imports.vercel.app/municipalities/40703</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nepal-imports.vercel.app/municipalities/40704</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nepal-imports.vercel.app/municipalities/40705</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nepal-imports.vercel.app/municipalities/40706</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nepal-imports.vercel.app/municipalities/40707</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nepal-imports.vercel.app/municipalities/40708</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nepal-imports.vercel.app/municipalities/40709</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nepal-imports.vercel.app/municipalities/40710</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://nepal-imports.vercel.app/products/large-cardamom</loc>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>

@@ -1,3 +1,5 @@
+import {Census} from "@/components/Census";
+import {PublicEvidence,RegionalQuotes} from "@/components/PublicEvidence";
 import { TanahuProduction } from "@/components/Yearbook";
 import Link from "next/link";
 import { DISTRICTS } from "@/data/db";
@@ -38,7 +40,7 @@ export default async function DistrictPage({ params }) {
     <main className="section" style={{ paddingTop: 120 }}>
       <h1 className="district-name">{d.name}</h1>
       <div className="district-province">{d.province} Province</div>
-      {d.id === "tanahu" ? <TanahuProduction /> : <div className="district-insight">
+      {d.id === "tanahu" ? <><Census/><h2>District production · जिल्लाको उत्पादन</h2><TanahuProduction /><PublicEvidence/><RegionalQuotes/></> : <div className="district-insight">
         District production, harvested area and irrigation coverage are awaiting verification.
         National border records cannot tell us how much a district consumes.
         <p lang="ne">जिल्लाको उत्पादन र सिँचाइसम्बन्धी तथ्याङ्क पुष्टि हुन बाँकी छ। आफ्नो खेतको माटो परीक्षण गराउनुहोस्।</p>

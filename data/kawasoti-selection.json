@@ -1,0 +1,63 @@
+{
+  "market": {
+    "id": "26418ca3-a6ef-4a15-9a4e-a12d00ebff5b",
+    "name": "Kawasoti, Nawalpur",
+    "nepali": "कावासोती, नवलपुर"
+  },
+  "sourceId": "np-ampis",
+  "source": "AMPIS",
+  "sourceUrl": "https://ampis.gov.np/market-price/26418ca3-a6ef-4a15-9a4e-a12d00ebff5b",
+  "dateNepali": "मंसिर 28, 2083",
+  "referenceDate": "2026-12-14",
+  "fetchedAt": "2026-12-14T07:45:35.248Z",
+  "publishedAt": null,
+  "quoteStage": "wholesale",
+  "currency": "NPR",
+  "evidenceType": "official_observation",
+  "verification": "validated",
+  "parserVersion": "board-v2",
+  "sourceReleaseId": "cf06a97d8c649626dfd326d096b3afb747c203fed67aa78943b1b195ed3aed0b",
+  "rawHash": "9da80a7dd2078c0c911ab94d98bf4c7eaf95645845b3c2037c3628fe456dfc55",
+  "count": 2,
+  "unmapped": 31,
+  "items": [
+    {
+      "commodity": "गोलभेंडा ठुलो (नेपाली)",
+      "commodityId": "tomato-large-nepal",
+      "englishLabel": "Large tomato (Nepali)",
+      "cat": "vegetable",
+      "catalogMatch": true,
+      "rawUnit": "के.जी.",
+      "unit": "kg",
+      "minimum": 30,
+      "maximum": 38,
+      "average": 33.75,
+      "rawPrices": [
+        "30",
+        "38",
+        "33.75"
+      ],
+      "sourceLocator": "table 1, row 1"
+    },
+    {
+      "commodity": "आलु रातो (भारतीय)",
+      "commodityId": "potato-red-india",
+      "englishLabel": "Red potato (Indian)",
+      "cat": "root",
+      "catalogMatch": true,
+      "rawUnit": "के.जी.",
+      "unit": "kg",
+      "minimum": 22,
+      "maximum": 30,
+      "average": 26,
+      "rawPrices": [
+        "22",
+        "30",
+        "26.00"
+      ],
+      "sourceLocator": "table 2, row 1"
+    }
+  ],
+  "boardRowCount": 33,
+  "scope": "mapped_rows_only"
+}

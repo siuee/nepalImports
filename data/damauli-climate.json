@@ -1,0 +1,94 @@
+{
+  "sourceUrl": "https://archive-api.open-meteo.com/v1/archive?latitude=27.973675&longitude=84.26509167&start_date=1991-01-01&end_date=2020-12-31&daily=temperature_2m_mean,precipitation_sum&timezone=Asia%2FKathmandu&models=era5",
+  "model": "ERA5",
+  "evidenceType": "reanalysis",
+  "stationUrl": "https://dhm.gov.np/hydrology/rainfallSingle/770",
+  "latitude": 28,
+  "longitude": 84.25,
+  "timezone": "Asia/Kathmandu",
+  "sourceId": "open-meteo-archive",
+  "sourceLocator": "daily.temperature_2m_mean, daily.precipitation_sum",
+  "referencePeriod": {
+    "start": "1991-01-01",
+    "end": "2020-12-31"
+  },
+  "days": 10958,
+  "verification": "validated",
+  "dailyHash": "2fa3f0f8a466b6558ae541d66379ad1f329ede5662d024d45f6be650e267ad96",
+  "methodVersion": "era5-monthly-v1",
+  "months": [
+    {
+      "month": 1,
+      "days": 930,
+      "meanCelsius": 15.2,
+      "meanPrecipitationMm": 53.7
+    },
+    {
+      "month": 2,
+      "days": 848,
+      "meanCelsius": 17.7,
+      "meanPrecipitationMm": 57.9
+    },
+    {
+      "month": 3,
+      "days": 930,
+      "meanCelsius": 21,
+      "meanPrecipitationMm": 36.2
+    },
+    {
+      "month": 4,
+      "days": 900,
+      "meanCelsius": 24.5,
+      "meanPrecipitationMm": 42.2
+    },
+    {
+      "month": 5,
+      "days": 930,
+      "meanCelsius": 26.7,
+      "meanPrecipitationMm": 118.2
+    },
+    {
+      "month": 6,
+      "days": 900,
+      "meanCelsius": 28.2,
+      "meanPrecipitationMm": 366.8
+    },
+    {
+      "month": 7,
+      "days": 930,
+      "meanCelsius": 28.1,
+      "meanPrecipitationMm": 641.3
+    },
+    {
+      "month": 8,
+      "days": 930,
+      "meanCelsius": 28.3,
+      "meanPrecipitationMm": 490.1
+    },
+    {
+      "month": 9,
+      "days": 900,
+      "meanCelsius": 27.6,
+      "meanPrecipitationMm": 275.6
+    },
+    {
+      "month": 10,
+      "days": 930,
+      "meanCelsius": 24.8,
+      "meanPrecipitationMm": 44.5
+    },
+    {
+      "month": 11,
+      "days": 900,
+      "meanCelsius": 20.2,
+      "meanPrecipitationMm": 19.1
+    },
+    {
+      "month": 12,
+      "days": 930,
+      "meanCelsius": 16.6,
+      "meanPrecipitationMm": 26.4
+    }
+  ],
+  "retrievedAt": "2026-12-14T03:45:51.738Z"
+}

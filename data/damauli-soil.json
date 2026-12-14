@@ -1,0 +1,94 @@
+{
+  "sourceId": "np-narc-soil",
+  "sourceUrl": "https://soil.narc.gov.np/soil/api/?lat=27.97&lon=84.27",
+  "availability": "available",
+  "evidenceType": "modeled_estimate",
+  "verification": "pending",
+  "referenceDate": null,
+  "retrievedAt": "2026-12-14T07:45:34.749Z",
+  "query": {
+    "lat": 27.97,
+    "lon": 84.27
+  },
+  "returned": {
+    "lat": 27.97,
+    "lon": 84.27
+  },
+  "fields": {
+    "ph": {
+      "sourceKey": "ph",
+      "unit": "pH",
+      "value": 5.84,
+      "raw": "5.84 "
+    },
+    "organic_matter": {
+      "sourceKey": "organic_matter",
+      "unit": "%",
+      "value": 2.39,
+      "raw": "2.39 %"
+    },
+    "total_nitrogen": {
+      "sourceKey": "total_nitrogen",
+      "unit": "%",
+      "value": 0.18,
+      "raw": "0.18 %"
+    },
+    "p2o5": {
+      "sourceKey": "p2o5",
+      "unit": "kg/ha",
+      "value": 41.79,
+      "raw": "41.79 kg/ha"
+    },
+    "potassium": {
+      "sourceKey": "potassium",
+      "unit": "kg/ha",
+      "value": 227.21,
+      "raw": "227.21 kg/ha"
+    },
+    "boron": {
+      "sourceKey": "boron",
+      "unit": "ppm",
+      "value": 0.97,
+      "raw": "0.97 ppm"
+    },
+    "zinc": {
+      "sourceKey": "zinc",
+      "unit": "ppm",
+      "value": 1.44,
+      "raw": "1.44 ppm"
+    },
+    "sand": {
+      "sourceKey": "sand",
+      "unit": "%",
+      "value": 42.96,
+      "raw": "42.96 %"
+    },
+    "silt": {
+      "sourceKey": "slit",
+      "unit": "%",
+      "value": 41.77,
+      "raw": "41.77 %"
+    },
+    "clay": {
+      "sourceKey": "clay",
+      "unit": "%",
+      "value": 16.49,
+      "raw": "16.49 %"
+    }
+  },
+  "qualityFlags": [
+    "model_date_unknown",
+    "depth_unknown",
+    "resolution_unknown",
+    "texture_total_mismatch"
+  ],
+  "textureUsable": false,
+  "limitations": [
+    "Model output only. Total nitrogen is not immediately available nitrogen.",
+    "Phosphate is reported as P2O5. Potassium basis is unconfirmed. No fertilizer advice."
+  ],
+  "stationUrl": "https://dhm.gov.np/uploads/dhm/climateService/1777360855_cde386661a4216e39437.pdf#page=112",
+  "rawHash": "2352046070747b321278f45874c791afbc371616b17a48598a83d08d00cb99b6",
+  "sourceLocator": "NARC JSON fields at the indicated public point",
+  "sourceReleaseId": "np-narc-soil-2352046070747b321278f45874c791afbc371616b17a48598a83d08d00cb99b6"
+}

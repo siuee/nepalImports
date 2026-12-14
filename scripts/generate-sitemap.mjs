@@ -1,3 +1,4 @@
+import {municipalities} from "../lib/sources/tanahu.mjs";
 import { writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -21,6 +22,7 @@ const { DISTRICTS, PRODUCTS } = await import(pathToFileURL(join(root, "data/db.j
 const entries = [
   ...["trade", "methodology", "data-sources"].map(path => ({ loc: `${siteUrl}/${path}`, changefreq: "weekly", priority: "0.7" })),
   { loc: `${siteUrl}/`, changefreq: "daily", priority: "1.0" },
+  ...municipalities.map(({code})=>({loc:siteUrl+"/municipalities/"+code,changefreq:"monthly",priority:"0.7"})),
   ...PRODUCTS.map((p) => ({
     loc: `${siteUrl}/products/${p.slug}`,
     changefreq: "weekly",
