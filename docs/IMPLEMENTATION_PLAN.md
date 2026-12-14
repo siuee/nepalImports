@@ -44,3 +44,7 @@ Scope and gates transcribed from the owner’s implementation specification §17
 ## Review controls
 
 For each release record the exact reference period, original URL and locator, checksum where available, retrieval instant, version, unit and geography. Require the §16 tests for that scope, a clean build, sample trace, licensed use, negative cases, rollback and operator review before enabling publication. A failed dependency keeps downstream claims unavailable. Production promotion is separate from branch review.
+
+## Current release boundary
+
+Release A is implemented on the review branch. Release B includes verified selections, a scoped trade worker and a daily market path. Release C now supports a conservative local evidence check. Release D and E functionality is restricted to the physical calculations, historical records and research questions supported by those selections. The full acceptance gates still apply. See the [pilot checklist and per-epic status](PROGRESS.md). The next engineering gate is isolated hosted storage and failure recovery. In parallel, source and agronomic review must resolve the local planting evidence gaps before scaling.

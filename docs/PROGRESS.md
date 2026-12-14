@@ -1,24 +1,39 @@
 # Implementation status
 
-**13 December 2026 US Central · codex/evidence-first · review only.** No complete platform release is claimed. Source-access and staging gates remain open.
+**14 December 2026 · codex/evidence-first · preview only.** The latest implementation is a geographically limited pilot. No production migration, public rollout or nationwide suitability claim.
 
-| Work | Evidence | Remaining gate |
+| Work | Implemented and tested | Remaining release gate |
 | --- | --- | --- |
-| E01 trust | [Claim inventory](legacy_claims.md). Random writers, fabricated market JSON, unsupported counters, import rankings, metadata offers, calendar and guidance paths retired. Profile slugs, catalog, search, district map and public route names preserved | Live browser and provider regression checks |
-| E02 semantics | Source directory, exact board labels, units, explicit date parsing, release IDs and yearbook keys | Official geo codes, reviewed aliases and HS edition |
-| E03 storage | Migration 001, worker archive, transaction, revision, backup and restore tests | Hosted canonical store and synchronization |
-| E04 scheduler | Auth, selective retry, lease, confirmed writes, partial failures and status logs | Staging Redis, quotas, timing, monitoring and catch-up |
-| E05 market | Live Kalimati and Birtamod HTTP checks and temporary SQL replay passed | Other boards, release timing and retention rights |
-| E06–07 trade | Customs workbook discovery and checked HS 07031000 records for FY 2082/83 and FY 2083/84 through Kartik. Historical FY 2080/81 selection and source links | Other commodities, revisions, full annual reconciliation, HS history and unattended promotion |
-| E08–09 production and geography | Tanahu maize and wheat in district profile and API. All district and product pages resolve | Byas census, yearbook visual check, boundary vintage and independent review |
-| E10–13 farmer evidence | Public NARC demo parsed, inconsistency flagged. Weather labeled as modeled. No automated planting advice | Geofence, soil terms, critical factors, crop evidence and full pilot decision |
-| E14–16 physical planning | Blank physical scenarios in Tanahu and dried ginger local checks. Processing and storage questions labeled research | Peer selection, market history, physical displacement and documented bottlenecks |
-| E17–19 export and transparency | Source register, health endpoint, methodology, correction links and bilingual wording | Export requirements, licensing and editorial review |
-| E20–22 expansion | Deferred | Full pilot, permission and measurement quality |
+| E01 trust | [Claim inventory](legacy_claims.md), removal of synthetic writers, unsupported offers and rankings, source audit, route checks | Complete independent content audit and review current production after authorized rollout |
+| E02 semantics | Raw labels and units, date conversion, country and municipality keys, form-specific HS dictionary and exact market aliases | HS edition, larger alias review and boundary vintage |
+| E03 storage | Migrations 001 and 002. Market archive, trade revision pointers, transactions, replay and local restore exercise | Hosted synchronization and production recovery rehearsal |
+| E04 scheduling | Confirmed writes, leases, selective retry, mixed outcomes, daily Vercel config, optional Customs monitoring | Hosted quotas, cron timing, automatic catch-up, alerting and permission |
+| E05 and E15 markets | Kalimati, Birtamod and Kawasoti live checks, monthly Redis history lookup, 15-day gate and exact variant restrictions | Pokhara rejected, other boards unverified. No full seasonal cycles or farm-gate prices |
+| E06–07 trade | 29 records across 11 HS codes, two periods, import and export partner reconciliation, live SQLite replay path, explorer, downloadable JSON | Further release formats, longer comparable series, general automatic promotion, supply analysis and licensing |
+| E08–09 production and geography | Two historical Tanahu district crop groups. Ten official municipal codes with 30 NSO estimates and uncertainty. District navigation and municipal routes | Latest annual release, underlying XLSX access, irrigation, ward polygons and visual source review |
+| E10 soil | Actual public Damauli NARC query, normalized properties, flagged texture inconsistency and stored API response | Private location lookups require terms, verified polygons, privacy controls, resolution and model metadata |
+| E11–13 crop check | Twelve FAO global reference profiles. 1991–2020 ERA5 grid. Local-only form and stateless assessment endpoint with conservative outcomes | Local variety, season and method review, site constraints, local advisories, measured validation |
+| E14 physical planning | Area and yield, drying recovery and compatible extra supply with overlap cap and surplus | Peer cohorts, validated area definitions and attainable-yield evidence |
+| E16 research | National maize imports and district crop documentation lead to a cooperative quality-control question. Storage, processing and buyer checks stay open | Local interviews, dated volumes, observed losses, capacity and quality evidence |
+| E17 exports | Selected destination records, declared values, product forms and partner concentration | Destination and regulatory review, wider coverage and authorized international comparisons |
+| E18–19 transparency | Dated source records, health, uncertainty, methodology, correction links and English/Nepali labels | Review by Nepali-language and agriculture specialists, broader accessibility and rights audit |
+| E20 optional assistant | Deterministic cited question set with abstention for profit and unsupported topics | No generated answers, model or paid API. Full assistant deferred |
+| E21–22 expansion | Existing nationwide navigation maintained. Evidence stays within its source scope | Full pilot approval before expansion. Farm accounts, IoT, financial worksheet and private logs deferred per specification |
 
-## Tanahun / Byas pilot
+## Tanahu and Byas pilot checklist
 
-Byas tables, reviewed thresholds, field assessment and evidenced enterprise lead remain blocked. Current and annual Customs records trace one grouped product to both source sheets. Historical crop rows and a public Kailali point demonstrate limited source handling only. Birtamod demonstrates regional price validation outside the target district. The failure exercise and recovery instructions are in [testing](TESTING.md) and [operations](operations.md). None establish a Byas crop recommendation.
+| §16.1 | Evidence |
+| --- | --- |
+| a · trade | [Live worker](https://github.com/siuee/nepalImports/actions/runs/49239130216) reconciled both releases including HS 10059000. FY 2083/84 Shrawan–Kartik imports, sheet 5 row 237. Original strings and partner locators in [extracts](../data/trade-releases.json) |
+| b · production | FY 2080/81 ministry Table 1.5. Tanahu maize and wheat. One-tonne provincial subtotal differences remain disclosed |
+| c · municipality | NSO 2021/22 Appendix 2, Byas serial 433, code 40702. Holding area estimate 4,492 ha, published 95% interval 3,380–5,604 ha. Not district production or unused land |
+| d · soil | [Public query](https://github.com/siuee/nepalImports/actions/runs/49237885315) at 27.97 N, 84.27 E. Separate precise-location request had no coordinate result. Neither is a farm sample |
+| e · agronomic threshold | **Blocked for local use.** EcoCrop sheet 238663 gives a global maize pH interval of 5–7. Variety, method and local specialist review pending |
+| f · regional market | Kawasoti 14 December 2026 mapped two wholesale items. No assumption that the board trades a farmer’s maize |
+| g · assessment | Select Byas and maize. District evidence available, field conditions unverified. Outcome remains insufficient evidence. A reported prohibition overrides other inputs. Positive recommendation remains blocked |
+| h · opportunity | Trace the maize quality and aggregation lead and whole cardamom destination question on the home page. No demonstrated shortage or confirmed buyer |
+| i · failure | Rejected malformed releases preserve the active pointer. Database abort, replay, Redis lease, connection failure and sparse-day tests documented |
+| j · operations | [Schedule, configuration, rollback and recovery](operations.md). Connected production monitoring still needs staging |
 
 ## Verification and next gate
 

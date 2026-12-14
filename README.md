@@ -1,6 +1,12 @@
 # NepalImports · कृषि Nepal
 
-Explore Nepal’s agricultural trade and local production evidence, named wholesale markets and questions to check before growing or processing a crop. Coverage is deliberately limited. This branch contains selected historical records and a market publication pipeline under review.
+Explore Nepal’s agricultural trade and local production evidence, named wholesale markets and questions to check before growing or processing a crop. The review branch includes an agricultural trade explorer, dated market history when storage is configured, and a Tanahu pilot with census estimates, climate, a public soil model and cautious crop checks.
+
+## Start exploring
+
+- Open `/trade` to inspect imports, exports, source cells and partners. Compare the same form and time window.
+- Open `/municipalities/40702` for Byas or `/districts/tanahu` for the municipality selector. Inputs in the crop form stay in the tab. A result can be insufficient evidence.
+- Open `/data-sources` and `/methodology` for coverage, uncertainty and verification. No production rollout or nationwide crop suitability is claimed.
 
 ## Run locally
 

@@ -16,7 +16,7 @@ See [dictionary](data-dictionary.md), [source checks](DATA_SOURCES.md) and [limi
 
 ## Customs group reconciliation
 
-The official titles in cell C1 define separate windows. Row 3 distinguishes Imports_Value from Imports_Revenue and E2 supplies the scale, thousands of NPR. [Source cells](../data/customs.json) preserve raw decimal strings. Display rounds to the nearest rupee after scaling. Quantities must be whole kilograms. Confirm the HS code as an eight-character string and the entire description. Never add commodity and partner records together.
+The official titles in cell C1 define separate windows. Row 3 distinguishes Imports_Value from Imports_Revenue and E2 supplies the scale, thousands of NPR. [Source cells](../data/customs.json) preserve raw decimal strings. Display rounds to the nearest rupee after scaling. For this onion group, quantities are whole kilograms. Confirm the HS code as an eight-character string and the entire description. Never add commodity and partner records together.
 
 | Fiscal period | Commodity sheet 5 | Partner sheet 4 | Quantity kg | Rounded value NPR |
 | --- | --- | --- | ---: | ---: |
@@ -24,3 +24,21 @@ The official titles in cell C1 define separate windows. Row 3 distinguishes Impo
 | 2082/83 Shrawan–Asar, full year | A120:E120 | A393:F394 | 194,905,317 | 7,980,844,686 |
 
 For HS 07031000 only, China and India mass sum exactly to the commodity quantity in each window. Value difference must be below NPR 0.01 before display rounding to tolerate spreadsheet floating-point tails. The published all-import value cells at the end of each sheet also agree. This is a cross-table check, not an independent audit of all commodities. A short extraction cap on partner samples fails closed at six rows. A changed header, new fiscal window, hash change, extra partner or correction requires review. Do not calculate growth from these unequal windows, isolate onions from shallots or claim the value could accrue to farmers.
+
+## Broader trade records
+
+For the eleven reviewed codes, validate exact sheet headers, original eight-digit HS text, description and kg. Accept nonnegative decimal weights including fractional kilograms. Excel occasionally writes small numbers with a negative exponent. Require partner sums within 0.000001 kg and 0.01 NPR of the commodity row. Refuse repeated partner names, World rows, missing pairs, scope drift and inconsistent grand totals. An extraction reaching the 150-row safety cap cannot publish. Sheet pairs 4/5 and 6/7 are reconciled separately.
+
+Partner shares divide each unrounded reported partner value by the declared total. HHI is the sum of squared fractional shares. The same-book balance is exports minus imports, using both recorded values. Declared value per reported kilogram divides scaled raw value by positive reported kg. This has no assumed net-weight basis and no retail or farm interpretation. A missing export row remains missing. No YoY, market-access or apparent-supply claim is supported by the selected releases.
+
+The scenario uses explicit extra saleable kilograms for an identified release, HS code and form. Only confirmed comparable inputs produce a ratio. Maximum overlap is the smaller mass. Excess is unallocated. Delivery timing, input costs and buyer acceptance remain unresolved.
+
+## Market and local evidence
+
+Monthly summaries use one validated daily average for the selected ID, market and unit. The 15-day coverage rule corresponds to roughly half a daily calendar and follows the proposed minimum. It does not guarantee a representative sample. No interpolation, forward fill or recurring seasonality claim. Changes to Redis daily pointers replace that day's selected revision only.
+
+Municipality estimates retain the published interval. Tests check ordering and consistency with the published standard error allowing for rounding. No inference of idle area, municipal yield or irrigation access follows from subtracting categories. District production remains in its own fiscal year.
+
+The Damauli model rejects texture because 42.96 + 41.77 + 16.49 = 101.22 percent. Preserve raw slit as the source key for silt. Lab data are self-reported. No conversion between methods or spatial substitution. The [climate reducer](../lib/sources/damauli.mjs) requires every Nepal-time day from 1991 through 2020, an exact grid, source units and finite values. Monthly temperature is the daily mean across all years. Mean monthly precipitation is the sum by month divided by 30. Leap days remain included. Daily-array SHA-256 excludes varying request timings.
+
+The local check distinguishes reported restrictions from unverified constraints. Reported prohibition stops planting guidance. Incomplete review of any critical factor forces insufficient evidence. Global ecology ranges cannot approve a Nepal variety. Market demand is absent from this decision. The [research questions](../lib/analytics/leads.mjs) require named source records. No untrusted text, generation model or foreign retail value enters the answers.
