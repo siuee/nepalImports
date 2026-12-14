@@ -12,6 +12,7 @@ import {fetchNrbForex} from "../lib/live/nrb.js";
 async function report(label,read) {
   try {
     const sample = await read();
+    if (sample.error) console.warn("::warning::source-check "+label+" failed "+sample.error);
     console.info("source-check",label,JSON.stringify(sample));
   } catch (error) {
     const code = error?.code ?? error?.cause?.code;
@@ -20,6 +21,7 @@ async function report(label,read) {
     if (!process.env.CI) process.exitCode = 1;
   }
 }
+if (process.env.WORKBOOKS_ONLY !== "1") {
 for (const b of boards.slice(0,2)) {
   await report(b.sourceId,async () => {
     const r = await fetchBoard(b);
@@ -42,6 +44,7 @@ await report("np-narc-soil",async () => {
   const point = await checkDemo();
   return {availability:point.availability,flags:point.qualityFlags};
 });
+}
 for (const page of indexes) {
   await report("np-customs",async () => {
     const links = await discover(page);

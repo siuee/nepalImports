@@ -1,9 +1,11 @@
-"""Inspect public Customs workbooks in memory. Never evaluate formulas or publish cell data."""
+"""Inspect public Customs workbooks in memory. Never evaluate formulas or publish unvalidated facts."""
 from hashlib import sha256
 from io import BytesIO
 import json
 from pathlib import PurePosixPath
 import sys
+import re
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import build_opener, HTTPRedirectHandler, Request
 from xml.etree import ElementTree as ET
@@ -23,6 +25,63 @@ def require(ok):
         raise ValueError("unrecognized workbook")
 
 
+def checked_xml(archive, name):
+    xml = archive.read(name)
+    require(b"<!" not in xml and b"\x00" not in xml)
+    return xml
+
+
+def preview(archive, sheets):
+    """Only the import sheets. Return bounded audit fields, never full tables."""
+    rels = ET.fromstring(checked_xml(archive, "xl/_rels/workbook.xml.rels"))
+    refs = {r.get("Id"): r.get("Target") for r in rels if not r.get("TargetMode")}
+    shared = []
+    if "xl/sharedStrings.xml" in archive.namelist():
+        xml = checked_xml(archive, "xl/sharedStrings.xml")
+        require(len(xml) <= 16*MIB)
+        for _, el in ET.iterparse(BytesIO(xml)):
+            if el.tag.endswith("}si"):
+                shared.append("".join(el.itertext())[:160])
+                el.clear()
+    reports = {}
+    for sheet in sheets:
+        name = sheet.get("name", "")
+        if not re.match(r"^[45]_Imports_By_Commodity(_Partner)?$", name, re.I):
+            continue
+        key = sheet.get("{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id")
+        target = refs[key].removeprefix("/xl/")
+        require(re.fullmatch(r"worksheets/sheet\d+\.xml", target))
+        xml = checked_xml(archive, "xl/" + target)
+        header, sample, last = [], [], []
+        rows = 0
+        for _, el in ET.iterparse(BytesIO(xml)):
+            if not el.tag.endswith("}row"):
+                continue
+            rows += 1
+            require(rows < 200000)
+            cells = {}
+            for cell in el.findall("{*}c"):
+                pos = cell.get("r", "")
+                require(re.fullmatch(r"[A-Z]{1,3}\d{1,7}", pos))
+                value = cell.findtext("{*}v", "")
+                if cell.get("t") == "s":
+                    require(value.isdigit() and int(value) < len(shared))
+                    value = shared[int(value)]
+                if cell.find("{*}f") is not None:
+                    value = "[formula]"
+                if value and len(cells) < 9:
+                    cells[pos] = re.sub(r"[\x00-\x1f]", " ", value[:100])
+            if cells:
+                if rows <= 5:
+                    header.append(cells)
+                if "07031000" in cells.values() and len(sample) < 6:
+                    sample.append(cells)
+                last = cells
+            el.clear()
+        reports[name] = dict(rows=rows, header=header, sample=sample, last=last)
+    return reports
+
+
 def inspect_workbook(raw):
     with ZipFile(BytesIO(raw)) as archive:
         entries = archive.infolist()
@@ -33,7 +92,7 @@ def inspect_workbook(raw):
             path = PurePosixPath(entry.filename)
             require(not path.is_absolute() and ".." not in path.parts and not entry.flag_bits & 1)
             require(entry.file_size <= 100 * MIB and entry.file_size <= max(entry.compress_size, 1) * 250)
-            require(not entry.filename.lower().endswith((".bin", ".exe", ".dll")))
+            require(not entry.filename.lower().endswith(("vbaproject.bin", ".exe", ".dll")))
         require({"[Content_Types].xml", "xl/workbook.xml"} <= names)
         require(archive.getinfo("xl/workbook.xml").file_size <= MIB)
         xml = archive.read("xl/workbook.xml")
@@ -41,7 +100,7 @@ def inspect_workbook(raw):
         root = ET.fromstring(xml)
         sheets = root.findall("./{*}sheets/{*}sheet")
         require(0 < len(sheets) <= 200)
-        return {"bytes": len(raw), "sha256": sha256(raw).hexdigest(), "sheetCount": len(sheets),
+        return {"inspection": preview(archive,sheets), "bytes": len(raw), "sha256": sha256(raw).hexdigest(), "sheetCount": len(sheets),
                 "sheets": [s.get("name", "")[:40] for s in sheets[:16]]}
 
 
@@ -58,4 +117,9 @@ def inspect_url(link):
 
 
 if __name__ == "__main__":
-    print(json.dumps(inspect_url(sys.argv[1]),ensure_ascii=True))
+    try:
+        print(json.dumps(inspect_url(sys.argv[1]),ensure_ascii=True))
+    except (URLError, HTTPError) as error:
+        print(json.dumps({"error": "http", "status": getattr(error, "code", None)}))
+    except Exception as error:
+        print(json.dumps({"error": type(error).__name__, "line": error.__traceback__.tb_next.tb_lineno if error.__traceback__.tb_next else None}))
