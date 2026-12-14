@@ -1,3 +1,4 @@
+import {weekly,dhmIndex} from "@/lib/sources/weekly.mjs";
 import model from "@/data/damauli-soil.json";
 import market from "@/data/kawasoti-selection.json";
 import {Climate} from "./Climate";
@@ -27,6 +28,20 @@ export function PublicEvidence() {
         <p>Ask a soil laboratory to check the field before making nutrient decisions. No application rates are inferred.</p>
       </details>
       <small><a href={model.sourceUrl}>NARC model</a> · retrieved {model.retrievedAt.slice(0,10)} UTC · independent verification pending · <a href="/api/soil?point=damauli-public">Raw units and quality flags</a></small>
+    </section>
+    <section className="evidence-panel">
+      <h2>Station observations · मौसम केन्द्रको विवरण</h2>
+      <p>{weekly.referencePeriod.start} – {weekly.referencePeriod.end} · १८–२४ मंसिर २०८३ · Tanahu stations</p>
+      <div className="scroll" tabIndex={0}><table>
+        <caption>Historical week · weekly rainfall and ranges of daily temperatures</caption>
+        <thead><tr><th scope="col">Station · केन्द्र</th><th scope="col">Rain · वर्षा (mm)</th>
+          <th scope="col">Daily high · अधिकतम (°C)</th><th scope="col">Daily low · न्यूनतम (°C)</th></tr></thead>
+        <tbody>{weekly.data.map(r=><tr key={r.station}><th scope="row">{r.station} · {r.nepali}</th>
+          <td>{r.rainfallMm}</td><td>{r.dailyMaxRange.join("–")}</td><td>{r.dailyMinRange.join("–")}</td></tr>)}</tbody>
+      </table></div>
+      <p><a href={weekly.sourceUrl+"#page=8"}>DHM · Gandaki · PDF p. 8</a> · issued {weekly.issueDate} · transcription checked · <a href="/api/climate?scope=tanahu-weekly">JSON</a></p>
+      <p>Past observations cannot tell you when to irrigate. No active advisory has been verified. <a href={dhmIndex}>Check DHM bulletins</a>.</p>
+      <p lang="ne">यो बितेको साताको विवरण हो। यसबाट खेतमा सिँचाइ गर्ने समय वा आगामी मौसम तय गर्न मिल्दैन।</p>
     </section>
     <Climate/>
   </>;

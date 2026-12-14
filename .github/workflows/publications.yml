@@ -1,0 +1,25 @@
+name: Check ministry and DHM publication indexes
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 7 * * 5"
+permissions:
+  contents: read
+concurrency:
+  group: publication-monitor
+  cancel-in-progress: false
+jobs:
+  monitor:
+    if: github.event_name == 'workflow_dispatch' || vars.ENABLE_PUBLICATION_DISCOVERY == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node scripts/monitor-publications.mjs

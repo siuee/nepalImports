@@ -32,6 +32,10 @@ jobs:
       - run: npm test
         env:
           TEST_REDIS_CONTAINER: ${{ job.services.redis.id }}
+      - name: Inspect public release indexes without changing published data
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[index-check]')
+        continue-on-error: true
+        run: node scripts/monitor-publications.mjs
       - name: Read-only source observations
         if: github.event_name == 'push' && contains(github.event.head_commit.message, '[source-check]')
         env:
