@@ -1,3 +1,4 @@
+import {explain,questions} from "@/lib/analytics/questions.mjs";
 import {answer} from "@/lib/analytics/leads.mjs";
 import Link from "next/link";
 
@@ -25,13 +26,21 @@ export function OpportunitySection() {
             {" · "}<a href={r.sourceUrl}>{r.sourceLocator}</a> · {r.verification}
           </p>)}
           <p>{lead.limitation}</p><p>{lead.action}</p>
-          <Link href={topic==="maize"?"/trade?hsCode=10059000":"/trade?hsCode=09083110&flow=export"}>Inspect trade rows →</Link>
+          <Link href={topic==="maize"?"/trade?hsCode=10059000&period=fiscal_year":"/trade?hsCode=09083110&flow=export&period=fiscal_year"}>Inspect trade rows →</Link>
           {topic==="maize" && <> · <Link href="/municipalities/40702">Check Byas evidence →</Link></>}
         </details>;
       })}
-      <details><summary>Can these prices tell me my profit? · नाफा कति हुन्छ?</summary>
-        <p>{answer("profit").text}</p><p lang="ne">ढुवानी, बिक्रीयोग्य परिमाण र वास्तविक लागतबिना खुद नाफा निकाल्न सकिँदैन।</p>
-      </details>
+      <h3>Common questions · बारम्बार सोधिने प्रश्न</h3>
+      {Object.keys(questions).map(id=>{
+        const en=explain(id), ne=explain(id,"ne");
+        return <details key={id}><summary>{en.question} · <span lang="ne">{ne.question}</span></summary>
+          {en.facts.map((f,i)=><p key={f.id}>{f.referencePeriod} · {f.text}<br/>
+            <span lang="ne">{ne.facts[i].text}</span><br/>
+            <small><a href={f.sourceUrl}>{f.sourceLocator}</a> · {f.verification.replaceAll("_"," ")}</small></p>)}
+          <p>{en.explanation}</p><p lang="ne">{ne.explanation}</p>
+          <Link href={en.link}>Check the evidence · विवरण हेर्नुहोस् →</Link>
+        </details>;
+      })}
       <p lang="ne">खरिदकर्ता वा भण्डारण सेवाको विवरण नहुँदैमा बजार वा सेवा छैन भन्न मिल्दैन।</p>
     </section>
     <div className="opp-grid">{leads.map(([title,ne,question,url]) =>

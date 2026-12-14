@@ -1,6 +1,6 @@
 "use client";
 import {useState} from "react";
-import {censusSource,municipalities,resolveMunicipality} from "@/lib/sources/tanahu.mjs";
+import {irrigation,censusSource,municipalities,resolveMunicipality} from "@/lib/sources/tanahu.mjs";
 import {FieldCheck} from "./FieldCheck";
 
 const format=n=>n.toLocaleString("en-US");
@@ -27,6 +27,13 @@ export function Census({initial="40702",fixed=false}) {
     <p lang="ne">यी कृषि गणनाका पुराना अनुमान हुन्। यी दुई क्षेत्रफलको फरकलाई बाँझो जग्गा मान्न मिल्दैन।</p>
     <small><a href={censusSource.sourceUrl}>NSO technical report (June 2024)</a> · Appendix 2 · Tanahu row {location.serial} · transcription checked · <a href={censusSource.codeSource}>Official code {location.code}</a> · <a href={"/api/municipalities?geoId="+id}>Data and standard errors</a></small>
     {!fixed && <p><a href={"/municipalities/"+location.code}>Open {location.name} profile →</a></p>}
+    <details>
+      <summary>Tanahu district irrigation · जिल्लाको सिँचाइ</summary>
+      <p>NSO {irrigation.referencePeriod.label} · estimated irrigated land {format(irrigation.estimate)} ha · 95% interval {format(irrigation.low)}–{format(irrigation.high)} ha.
+        {" "}<a href={irrigation.sourceUrl+"#page=63"}>{irrigation.sourceLocator}</a> · transcription checked.</p>
+      <p>Check which months the canal or pump actually supplies your plot. These historical estimates cannot establish year-round access.</p>
+      <p lang="ne">सिँचित जमिनको यो अनुमान पूरै तनहुँ जिल्लाको हो। आफ्नो खेतमा कुन महिनामा पानी पुग्छ भनेर स्थानीय रूपमा जाँच्नुहोस्।</p>
+    </details>
     <FieldCheck key={id} location={location}/>
   </section>;
 }

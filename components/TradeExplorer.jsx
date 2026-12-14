@@ -18,8 +18,8 @@ function Scenario({row}) {
   </details>;
 }
 
-export default function TradeExplorer({rows,initial,direction}) {
-  const [code,setCode]=useState(initial),[flow,setFlow]=useState(direction),[period,setPeriod]=useState("fiscal_ytd");
+export default function TradeExplorer({rows,initial,direction,annual=false}) {
+  const [code,setCode]=useState(initial),[flow,setFlow]=useState(direction),[period,setPeriod]=useState(annual?"fiscal_year":"fiscal_ytd");
   const products=[...new Map(rows.map(r=>[r.hsCode,r])).values()];
   const product=products.find(r=>r.hsCode===code);
   const keyFor=r=>r.referencePeriod.type==="fiscal_year"?"fiscal_year":
@@ -44,6 +44,8 @@ export default function TradeExplorer({rows,initial,direction}) {
         <p>FY {row.referencePeriod.labelBS} · {row.referencePeriod.window} · {row.referencePeriod.months} months · validated against partner rows</p>
         <h3>{fmt(row.quantity,3)} kg · NPR {fmt(row.value,0)}</h3>
         <p>Rounded quantities and values. Declared border value per reported kg · NPR {fmt(row.declaredNprPerKg)}.</p>
+        <p>{fmt(row.shareOfFlowValue*100,6)}% of the declared value of all goods in this {flow} window.
+          {" "}<a href={row.sourceUrl}>All goods · {row.denominator.sourceLocator}</a></p>
         {other && <p>Exports less imports for this code and period · NPR {fmt(balance,0)}.</p>}
         <p>These are national declarations. They cannot establish local demand, farm prices or obtainable export revenue.</p>
         <div className="scroll" tabIndex={0}><table><caption>{flow==="export"?"Destinations":"Suppliers"} · share of declared value</caption>
@@ -54,6 +56,22 @@ export default function TradeExplorer({rows,initial,direction}) {
         <p>Partner value concentration (HHI) · {fmt(row.hhi,4)}. A value closer to one means more trade with fewer partners.</p>
         <small><a href={row.sourceUrl}>Nepal Customs XLSX · {row.sourceLocator}</a> · partner sheet {row.partners[0].sourceLocator.split("!")[0]} · retrieved {row.retrievedAt.slice(0,10)} UTC</small>
         <p><a href={"/api/trade?sourceId=np-customs&hsCode="+code+"&flow="+flow+"&sourceReleaseId="+row.sourceReleaseId} download="nepal-trade.json">Record, raw units and sources (JSON)</a></p>
+        {flow==="export" && row.partners.some(p=>p.partner==="India") && <details>
+          <summary>India · what to verify before shipping · भारतमा पठाउनुअघि</summary>
+          <ol>
+            <li>Identify the commodity form, grade, lot, packaging and intended use. Obtain written acceptance criteria and a rejection procedure from the importer.</li>
+            <li>Confirm current plant health, inspection and origin documents with the relevant authorities. Start with
+              {" "}<a href="https://tepc.gov.np/pages/exports-transit-procedure">Nepal TEPC</a> and the
+              {" "}<a href="https://fssai.gov.in/upload/uploadfiles/files/Food%20Imports%20Manual.pdf">FSSAI food imports manual</a>. Applicability requires confirmation for this shipment.</li>
+            {code==="09083110" && <li>Check drying, grading and packing records for each lot. See
+              {" "}<a href="https://www.giwmscdnone.gov.np/media/app/public/6/posts/1706524945_89.pdf#page=48">Nepal’s 2017–2021 large cardamom strategy, Box 7</a> for historical context.
+              {" "}For India’s broader cardamom group, view World Bank WITS
+              {[2023,2024,2025].map(year=><span key={year}> · <a href={"https://wits.worldbank.org/trade/comtrade/en/country/IND/year/"+year+"/tradeflow/Imports/partner/ALL/product/090830"}>{year}</a></span>)}.
+              Calendar years and HS 1988/92 code 090830 cover a different product group. No combined market share is shown.</li>}
+          </ol>
+          <p>References checked 14 December 2026. Current clearance and orders remain unverified.</p>
+          <p lang="ne">खरिदकर्तासँग गुणस्तर, प्याकिङ र अस्वीकृतिको प्रक्रिया लिखित रूपमा माग्नुहोस्। पठाउनुअघि आवश्यक कागजात सम्बन्धित निकायसँग पुष्टि गर्नुहोस्।</p>
+        </details>}
         {flow==="import" ? <Scenario key={row.sourceReleaseId+code} row={row}/> :
           <p>Before shipping, confirm specifications with an importer and verify current destination rules and certificates with the relevant authorities. A past shipment establishes no buyer commitment.</p>}
       </> : <p>No validated record for this selection. Missing coverage does not imply zero. <span lang="ne">तथ्याङ्क उपलब्ध छैन। यसलाई शून्य नमान्नुहोस्।</span></p>}

@@ -36,3 +36,12 @@ test("TR-09, OP-04 and AG-03 · mass requires matching forms, surplus stays unal
   assert.equal(displacement(row,{...s,form:"milled"}),null);
   assert.equal(peerDifference({agrozone:"hill"},{agrozone:"plains"}),null);
 });
+
+test("Each value share uses its own flow, period and all-goods total",()=>{
+  for(const r of records) {
+    assert.equal(r.denominator.flow,r.flow);
+    assert.equal(r.rawUnit,r.denominator.rawUnit);
+    assert.equal(r.shareOfFlowValue,Number(r.rawValue)/Number(r.denominator.rawValue));
+    assert.ok(r.shareOfFlowValue>=0 && r.shareOfFlowValue<=1);
+  }
+});

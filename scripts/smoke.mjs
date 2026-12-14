@@ -28,7 +28,7 @@ try {
     if (path === "/") assert.match(html,/07031000/);
     if (path === "/districts/tanahu") assert.match(html,/73,243/);
   }
-  const checks = [["/api/municipalities?geoId=municipality:40702",200],["/api/soil?point=damauli-public",200],["/api/soil?lat=1",400],["/api/climate?station=0817",200],["/municipalities/70301",404],["/api/prices/history",400],["/sitemap.xml",200],["/api/data-status",200],["/api/cron/refresh-prices",401],
+  const checks = [["/api/evidence?topic=onion&lang=ne",200],["/api/evidence?topic=profit&lang=en",200],["/api/municipalities?geoId=municipality:40702",200],["/api/soil?point=damauli-public",200],["/api/soil?lat=1",400],["/api/climate?station=0817",200],["/municipalities/70301",404],["/api/prices/history",400],["/sitemap.xml",200],["/api/data-status",200],["/api/cron/refresh-prices",401],
     ["/api/prices?source=invalid",400],["/api/live/ampis?market=no",400],["/api/live/weather?id=constructor",400],
     ["/products/constructor",404],["/districts/bad-id",404],["/api/production?geoId=district:tanahu",200]];
   for (const [path,expected] of checks) assert.equal((await fetch(origin+path)).status,expected,path);
