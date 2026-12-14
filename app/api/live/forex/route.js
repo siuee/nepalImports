@@ -9,7 +9,7 @@ export async function GET() {
     return Response.json(data);
   } catch (e) {
     return Response.json(
-      { error: true, message: "NRB fetch failed" },
+      { error: true, message: e?.message || "NRB fetch failed" },
       { status: 502 }
     );
   }

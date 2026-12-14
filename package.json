@@ -1,16 +1,12 @@
 {
   "name": "krishi-nepal",
   "private": true,
-  "type": "module",
   "scripts": {
     "prebuild": "node scripts/generate-sitemap.mjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "node --test tests/*.test.mjs",
-    "ingest": "node scripts/ingest.mjs",
-    "smoke": "node scripts/smoke.mjs",
-    "lint": "node scripts/audit.mjs"
+    "extract-db": "node scripts/extract-db.mjs"
   },
   "dependencies": {
     "@upstash/redis": "^1.37.0",
@@ -19,17 +15,9 @@
     "cheerio": "^1.2.0",
     "nepal-district-map": "^1.1.0",
     "nepali-date-converter": "^3.4.0",
-    "next": "^15.5.29",
-    "react": "^19.2.8",
-    "react-dom": "^19.2.8",
+    "next": "^15.1.6",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
     "remotion": "^4.0.448"
-  },
-  "overrides": {
-    "sharp": "0.35.5",
-    "postcss": "^8.5.23",
-    "css-what": "8.1.0",
-    "undici": "^7.30.1",
-    "nanoid": "^3.3.18",
-    "source-map-js": "^1.2.2"
   }
 }

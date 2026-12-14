@@ -1,4 +1,5 @@
 import { ChartsSection } from "@/components/home/ChartsSection";
+import { Counters } from "@/components/home/Counters";
 import { Hero } from "@/components/home/Hero";
 import { LiveSourcesStrip } from "@/components/home/LiveSourcesStrip";
 import { MarketSection } from "@/components/home/MarketSection";
@@ -14,6 +15,7 @@ export default function HomePage() {
       <Ticker />
       <LiveSourcesStrip />
       <MarketSection />
+      <Counters />
       <NepalMapSection />
       <ProductGridSection />
       <ChartsSection />

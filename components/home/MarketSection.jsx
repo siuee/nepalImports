@@ -1,8 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import {MarketComparison} from "../MarketComparison";
-import {History} from "../History";
 import ampisMarkets from "@/data/ampisMarkets.json";
 import { buildCategoryTabs, formatTabLabel, normalizeCategoryId } from "@/lib/live/commodityCategory";
 
@@ -19,7 +17,7 @@ const PLACES = [
 
 /** Shown when a place has no rows (scrape/API failure or empty official table). */
 const OFFICIAL_DATA_UNAVAILABLE =
-  "No validated quotes available for this market. पुष्टि भएको मूल्य उपलब्ध छैन।";
+  "The Nepal government website is not working to provide data currently. Please try again later.";
 
 /**
  * Isolated filter/search/grid state. Remounted via `key` when place or loaded payload changes
@@ -80,7 +78,6 @@ function MarketPricesListing({ data, err, placeLabel, officialHref }) {
     <>
       <input
         className="market-search"
-        aria-label="Search market quotations"
         placeholder="Search English or Nepali…"
         value={q}
         onChange={(e) => setQ(e.target.value)}
@@ -103,7 +100,7 @@ function MarketPricesListing({ data, err, placeLabel, officialHref }) {
         ))}
       </div>
       <div className="results-count">
-        {items.length ? `Showing ${filtered.length} of ${items.length} items` : "Market"} · {placeLabel}
+        Showing <span>{filtered.length}</span> of {items.length || "—"} items · {placeLabel}
       </div>
       {!items.length && !err ? (
         <div className="market-skeleton-grid" aria-hidden>
@@ -212,19 +209,19 @@ export function MarketSection() {
       <div className="market-header">
         <div className="market-title-block fade-in-section visible">
           <div className="live-badge">
-
-            Wholesale board · थोक मूल्य
+            <span className="live-pulse" />
+            Live market prices — प्रत्यक्ष बजार मूल्य
           </div>
           <h2 className="section-title market-title-with-select">
             <span className="market-title-lines">
-              Market quotations
+              Today&apos;s wholesale prices
               <br />
               <span className="italic">{placeLabel}</span>
             </span>
             <select
               className="market-place-select"
               value={placeId}
-              onChange={(e) => { setData(null); setErr(null); setPlaceId(e.target.value); }}
+              onChange={(e) => setPlaceId(e.target.value)}
               aria-label="Select market or region"
             >
               {PLACES.map((p) => (
@@ -248,7 +245,7 @@ export function MarketSection() {
                 {data.dateNepali ? (
                   <>
                     {" · "}
-                    Board date {data.dateNepali}
+                    Latest: {data.dateNepali}
                   </>
                 ) : null}
                 {" · "}
@@ -256,28 +253,23 @@ export function MarketSection() {
                   {data.source}
                 </a>
                 {" · "}
-                {data.referenceDate} · {data.freshness} · validated · {data.degraded ? "check source status · " : ""}Retrieved {new Date(data.fetchedAt).toLocaleString("en-NP", { timeZone: "Asia/Kathmandu" })}
+                Fetched {new Date(data.fetchedAt).toLocaleString("en-NP", { timeZone: "Asia/Kathmandu" })}
                 {data.fromCache ? (
                   <>
                     {" · "}
                     <span className="market-cache-note" title={data.liveErrorMessage || undefined}>
-                      Saved release
+                      Saved copy (official site did not respond)
                     </span>
                   </>
                 ) : null}
               </>
             ) : (
-              <>Checking market records…</>
+              <>Loading latest official prices…</>
             )}
           </div>
         </div>
       </div>
 
-      <p>Wholesale quotations only. Farmers may receive a different price. <span lang="ne">थोक मूल्य र किसानले पाउने मूल्य फरक हुन सक्छ।</span></p>
-      {data?.items?.length > 0 && !userFacingError && <div key={listingKey(placeId,data)}>
-        <p>Exact label matches · {data.count-data.unmapped} / {data.count} · unmatched labels stay separate.</p>
-        <History board={data}/><MarketComparison board={data}/>
-      </div>}
       <MarketPricesListing
         key={listingKey(placeId, data)}
         data={data}

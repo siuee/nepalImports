@@ -12,7 +12,7 @@ export function SiteNav() {
         <Link href="/#products">Products</Link>
         <Link href="/#charts">Analytics</Link>
         <Link href="/#opportunity">Opportunities</Link>
-        <Link className="nav-badge" href="/data-sources">Data status</Link>
+        <span className="nav-badge">● Live Data</span>
       </div>
     </nav>
   );

@@ -1,5 +1,4 @@
 import "./globals.css";
-import "./evidence.css";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { CustomCursor } from "@/components/CustomCursor";
@@ -15,7 +14,7 @@ export const metadata = {
     template: "%s | कृषि Nepal",
   },
   description:
-    "Explore Nepal’s agricultural trade, district profiles and dated wholesale quotations with source information.",
+    "Programmatic SEO guides for Nepal agriculture: 77 districts, export products, prices, soil, climate, and growing intelligence.",
   openGraph: {
     type: "website",
     locale: "en_US",

@@ -1,5 +1,3 @@
-import { DISTRICTS, PRODUCTS } from "@/data/db";
-
 export function Hero() {
   return (
     <section className="hero">
@@ -13,22 +11,44 @@ export function Hero() {
           <span className="devnag">कृषि समृद्धि नेपाल — Agricultural Prosperity Nepal</span>
         </h1>
         <p className="hero-desc">
-          Explore Nepal’s imports, check wholesale prices and find out what to verify locally before choosing a crop or investing in processing.
+          Nepal spends{" "}
+          <strong style={{ color: "var(--gold)" }}>394 billion rupees</strong> on food imports
+          annually — of which{" "}
+          <strong style={{ color: "#fb7185" }}>Rs.29 billion</strong> goes to spices and masalas
+          that Nepal can produce itself. Explore what each district can grow, global prices, and
+          export opportunity.
         </p>
         <div className="hero-stats">
-          {[[DISTRICTS.length, "District profiles", "जिल्ला परिचय"], [PRODUCTS.length, "Product profiles", "वस्तु परिचय"]].map(([n,label,ne]) =>
-            <div className="stat-item" key={label}>
-              <div className="stat-number">{n}</div>
-              <div className="stat-label">{label}</div>
-              <div className="stat-nepali" lang="ne">{ne}</div>
-            </div>)}
+          <div className="stat-item">
+            <div className="stat-number">
+              <span>394</span>
+              <span className="stat-unit">B</span>
+            </div>
+            <div className="stat-label">Annual Food Imports</div>
+            <div className="stat-nepali">वार्षिक खाद्य आयात</div>
+          </div>
+          <div className="stat-item">
+            <div className="stat-number">
+              <span>77</span>
+            </div>
+            <div className="stat-label">Districts Mapped</div>
+            <div className="stat-nepali">जिल्लाहरू</div>
+          </div>
+          <div className="stat-item">
+            <div className="stat-number">
+              <span>44</span>
+              <span className="stat-unit">+</span>
+            </div>
+            <div className="stat-label">Export Products</div>
+            <div className="stat-nepali">निर्यात उत्पादन</div>
+          </div>
         </div>
         <div className="hero-cta">
           <a href="/#map" className="btn-primary">
             Explore the map
           </a>
           <a href="/#market" className="btn-outline">
-            Wholesale prices
+            Live Market Prices
           </a>
         </div>
       </div>

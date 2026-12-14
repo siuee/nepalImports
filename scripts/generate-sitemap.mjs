@@ -1,4 +1,3 @@
-import {municipalities} from "../lib/sources/tanahu.mjs";
 import { writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -18,11 +17,10 @@ function xmlEscape(s) {
 
 const { DISTRICTS, PRODUCTS } = await import(pathToFileURL(join(root, "data/db.js")).href);
 
+const lastmod = new Date().toISOString().split("T")[0];
 
 const entries = [
-  ...["trade", "methodology", "data-sources"].map(path => ({ loc: `${siteUrl}/${path}`, changefreq: "weekly", priority: "0.7" })),
   { loc: `${siteUrl}/`, changefreq: "daily", priority: "1.0" },
-  ...municipalities.map(({code})=>({loc:siteUrl+"/municipalities/"+code,changefreq:"monthly",priority:"0.7"})),
   ...PRODUCTS.map((p) => ({
     loc: `${siteUrl}/products/${p.slug}`,
     changefreq: "weekly",
@@ -39,6 +37,7 @@ const body = entries
   .map(
     (u) => `  <url>
     <loc>${xmlEscape(u.loc)}</loc>
+    <lastmod>${lastmod}</lastmod>
     <changefreq>${u.changefreq}</changefreq>
     <priority>${u.priority}</priority>
   </url>`
