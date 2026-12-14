@@ -1,6 +1,8 @@
 // Opt-in. Public source checks only. No persistence or credentials.
 // Report availability separately from offline regression results.
+import {execFileSync} from "node:child_process";
 import {setTimeout as wait} from "node:timers/promises";
+import {openArchive,ingest} from "../lib/storage/archive.mjs";
 import {boards} from "../lib/sources/markets.mjs";
 import {fetchBoard} from "../lib/sources/market.mjs";
 import {checkDemo} from "../lib/sources/narcSoil.mjs";
@@ -21,7 +23,15 @@ async function report(label,read) {
 for (const b of boards.slice(0,2)) {
   await report(b.sourceId,async () => {
     const r = await fetchBoard(b);
-    return {day:r.referenceDate,rows:r.count,unmapped:r.unmapped,hash:r.rawHash};
+    const db = openArchive(":memory:");
+    try {
+      const first = await ingest(db,b,() => r);
+      const repeat = await ingest(db,b,() => r);
+      const count = db.prepare("SELECT count(*) n FROM quotes").get().n;
+      if (first.status !== "saved" || repeat.status !== "unchanged" || count !== r.count)
+        throw Object.assign(Error(),{code:"archive_check"});
+      return {day:r.referenceDate,rows:r.count,unmapped:r.unmapped,hash:r.rawHash,replay:repeat.status};
+    } finally {db.close();}
   });
 }
 await report("np-nrb",async () => {
@@ -33,6 +43,18 @@ await report("np-narc-soil",async () => {
   return {availability:point.availability,flags:point.qualityFlags};
 });
 for (const page of indexes) {
-  await report("np-customs",async () => ({page,links:(await discover(page)).length}));
+  await report("np-customs",async () => {
+    const links = await discover(page);
+    if (process.env.CHECK_WORKBOOKS === "1") {
+      // These fiscal pages list the latest release first. Never infer its reporting scope.
+      await report("customs-workbook",async () => ({
+        label:links[0].label,
+        ...JSON.parse(execFileSync("python3",["scripts/check-workbooks.py",links[0].link],{
+          timeout:35000,encoding:"utf8",stdio:["ignore","pipe","pipe"],
+        })),
+      }));
+    }
+    return {page,links:links.length};
+  });
   await wait(1000);
 }

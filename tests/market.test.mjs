@@ -47,6 +47,8 @@ test("MK-01/02/03/04/06 · no fuzzy matching or assumed units", () => {
   assert.notEqual(identify(amp,"गोलभेंडा ठुलो (नेपाली)").commodityId,identify(amp,"गोलभेंडा ठुलो (भारतीय)").commodityId);
   assert.equal(parse(amp).quoteStage,"wholesale");
   assert.equal(parseMarket(kal,fixture(kal).replace("के.जी.","गोटा")).items[0].unit,"piece");
+  assert.equal(parseMarket(kal,fixture(kal).replace("के.जी.","प्रति गोटा")).items[0].unit,"piece");
+  assert.equal(parseMarket(kal,fixture(kal).replace("के.जी.","के\u200D.जी")).items[0].unit,"kg");
   for (const bad of ["","crate","अज्ञात"]) assert.throws(() => parseMarket(kal,fixture(kal).replace("के.जी.",bad)));
   assert.throws(() => parse(kal,10,undefined,"22"));
   assert.throws(() => parseMarket(kal,fixture(kal).replace("fixture1","fixture0")));
