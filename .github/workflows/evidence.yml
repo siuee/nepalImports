@@ -52,3 +52,8 @@ jobs:
       - run: npm run build
       - run: git diff --exit-code -- public/sitemap.xml public/robots.txt
       - run: npm run smoke
+      - name: Exercise mobile and desktop interactions against local build
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[browser-test]')
+        run: |
+          npm install --prefix "$RUNNER_TEMP/controls" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+          NODE_PATH="$RUNNER_TEMP/controls/node_modules" node tests/browser.cjs

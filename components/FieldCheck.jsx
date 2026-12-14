@@ -1,5 +1,5 @@
 "use client";
-import {useState} from "react";
+import {useState,useEffect} from "react";
 import {assess,choices} from "@/lib/analytics/assessment.mjs";
 import {crops} from "@/lib/domain/crops.mjs";
 import model from "@/data/damauli-soil.json";
@@ -12,6 +12,8 @@ const labels={
   purpose:["Purpose · उद्देश्य","Research · अध्ययन","Household · घरायसी","Market · बिक्री","Processing · प्रशोधन"]
 };
 export function FieldCheck({location}) {
+  const [ready,setReady]=useState(false);
+  useEffect(()=>setReady(true),[]);
   const [selected,setSelected]=useState("maize");
   const [report,setReport]=useState(null);
   const [lab,setLab]=useState(false);
@@ -29,9 +31,10 @@ export function FieldCheck({location}) {
   return <>
     <h2>Check a crop in {location.name} · बाली जाँच</h2>
     <p>These inputs stay in this tab. You can clear them at any time. No location tracking.</p>
-    <form onSubmit={submit} autoComplete="off" onChange={()=>setReport(null)}
+    <noscript>Enable JavaScript for private, in-tab crop checks.</noscript>
+    <form method="post" onSubmit={submit} autoComplete="off" onChange={()=>setReport(null)}
       onReset={()=>{setSelected("maize");setLab(false);setReport(null);}}>
-      <fieldset>
+      <fieldset disabled={!ready}>
         <label>Crop · बाली<select value={selected} onChange={e=>setSelected(e.target.value)}>
           {crops.map(c=><option key={c.id} value={c.id}>{c.label} · {c.nepali}</option>)}</select></label>
         {Object.entries(choices).map(([k,values])=><label key={k}>{labels[k][0]}
@@ -40,7 +43,7 @@ export function FieldCheck({location}) {
       <p><i>{crop.species}</i> · Global reference interval for pH {ref.low}–{ref.high} · {ref.drainage==="well"?"well-drained":"poorly drained"} soil.
         {" "}<a href={ref.sourceUrl}>FAO EcoCrop · Ecology</a> · date unavailable. Local variety review pending.</p>
       <p lang="ne">यो अन्तर्राष्ट्रिय सन्दर्भ हो। स्थानीय जात र खेतको अवस्था कृषि प्राविधिकसँग जाँच्नुहोस्।</p>
-      <label><input type="checkbox" style={{width:"auto"}} checked={lab} onChange={e=>setLab(e.target.checked)}/> Add my soil test · माटो परीक्षणको नतिजा</label>
+      <label><input type="checkbox" disabled={!ready} style={{width:"auto"}} checked={lab} onChange={e=>setLab(e.target.checked)}/> Add my soil test · माटो परीक्षणको नतिजा</label>
       {lab && <fieldset>
         <label>Lab pH<input name="ph" type="number" step="any" min="0" max="14" required/></label>
         <label>Sample depth (cm)<input name="depth" type="number" min="0.1" step="any" max="500" required/></label>
@@ -48,7 +51,7 @@ export function FieldCheck({location}) {
         <label>Method<select name="method"><option value="unknown">Unknown</option><option value="water">Water</option>
           <option value="calcium_chloride">Calcium chloride</option><option value="other">Other</option></select></label>
       </fieldset>}
-      <fieldset><button type="submit">Check evidence · जाँच्नुहोस्</button><button type="reset">Clear · मेटाउनुहोस्</button></fieldset>
+      <fieldset disabled={!ready}><button type="submit">Check evidence · जाँच्नुहोस्</button><button type="reset">Clear · मेटाउनुहोस्</button></fieldset>
     </form>
     <div aria-live="polite">{report?.error?<p>Check the date and test fields. विवरण सच्याउनुहोस्।</p>:report && <>
       <h3>{report.assessmentStatus==="insufficient_evidence"?"Insufficient evidence · प्रमाण अपुग":"Reported restriction · खेती नगर्नुहोस्"}</h3>

@@ -19,6 +19,21 @@ export default function Methods() {
     <p className="district-insight">Map points are approximate. Modeled weather describes a grid at a particular time.
       District production provides historical context. Neither establishes field suitability.
       <span lang="ne">जिल्लाको उत्पादनले तपाईंको खेतमा पनि उही नतिजा आउँछ भन्ने देखाउँदैन।</span></p>
+    <section className="evidence-panel">
+      <h2>What the calculations mean · गणना विधि</h2>
+      <details><summary>Market history · बजार मूल्यको अभिलेख</summary>
+        <p>We use one accepted daily average per exact product, market and unit. A calendar month needs at least 15 observed days to show a median and range. This coverage rule limits sparse summaries. It cannot establish a recurring season. We leave missing days blank.</p>
+      </details>
+      <details><summary>Declared value and concentration · भन्सार मूल्य</summary>
+        <p>Customs publishes thousands of rupees. We multiply by 1,000 before rounding. Partner value shares use unrounded source values. HHI adds the squares of these shares as fractions. We reconcile totals within one sheet pair and never count the same country's value twice.</p>
+        <p>For the selected records only, value divided by reported kilograms describes a border declaration. Net weight basis and HS edition await confirmation. The physical scenario uses extra saleable kilograms divided by reported imports. It caps the overlap at the original amount.</p>
+      </details>
+      <details><summary>Municipality, soil and climate · स्थानीय तह, माटो र हावापानी</summary>
+        <p>NSO sample estimates include 95% confidence intervals. An administrative code identifies a municipality, without locating a field. A public NARC point stays separate from any laboratory input. EcoCrop pH intervals describe global reference conditions. The crop check requires local review before it can recommend a variety.</p>
+        <p>We checked every Nepal-time day from 1991 through 2020. For each calendar month we average daily temperature and divide total precipitation by the number of years. The ERA5 grid and the soil query use different public coordinates.</p>
+        <p lang="ne">नमुना गणनामा अनिश्चितता हुन्छ। सार्वजनिक बिन्दुको अनुमानलाई खेतको माटो परीक्षण मान्न मिल्दैन।</p>
+      </details>
+    </section>
     <Link className="crop-tag" href="/data-sources">Source status</Link>
     <a className="crop-tag" href="https://github.com/siuee/nepalImports/issues/new">Report a correction with a public source and period</a>
     <p>Reports are public and require review. Omit private locations and personal information.</p>

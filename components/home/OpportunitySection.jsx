@@ -1,3 +1,4 @@
+import {answer} from "@/lib/analytics/leads.mjs";
 import Link from "next/link";
 
 const leads = [
@@ -11,6 +12,28 @@ export function OpportunitySection() {
     <div className="section-eyebrow">Research questions · थप अध्ययन</div>
     <h2 className="section-title">Opportunities to investigate</h2>
     <p>These questions need local evidence before any investment decision.</p>
+    <section className="evidence-panel">
+      <h3>Follow the evidence · प्रमाण र अर्को कदम</h3>
+      {["maize","cardamom"].map(topic=>{
+        const lead=answer(topic);
+        if (!lead.facts.length) return <p key={topic}>Evidence unavailable · प्रमाण अपुग</p>;
+        return <details key={topic}>
+          <summary>{lead.question} <span lang="ne">{lead.local}</span></summary>
+          {lead.facts.map(r=><p key={r.sourceReleaseId}>
+            {r.flow ? "Nepal · "+r.flow+" · HS "+r.hsCode+" · "+r.form : "Tanahu district · "+r.name+" production"}
+            {" · FY "}{r.referencePeriod.labelBS} · {(r.quantity??r.production).toLocaleString("en-US",{maximumFractionDigits:3})} {r.quantityUnit??r.productionUnit}
+            {" · "}<a href={r.sourceUrl}>{r.sourceLocator}</a> · {r.verification}
+          </p>)}
+          <p>{lead.limitation}</p><p>{lead.action}</p>
+          <Link href={topic==="maize"?"/trade?hsCode=10059000":"/trade?hsCode=09083110&flow=export"}>Inspect trade rows →</Link>
+          {topic==="maize" && <> · <Link href="/municipalities/40702">Check Byas evidence →</Link></>}
+        </details>;
+      })}
+      <details><summary>Can these prices tell me my profit? · नाफा कति हुन्छ?</summary>
+        <p>{answer("profit").text}</p><p lang="ne">ढुवानी, बिक्रीयोग्य परिमाण र वास्तविक लागतबिना खुद नाफा निकाल्न सकिँदैन।</p>
+      </details>
+      <p lang="ne">खरिदकर्ता वा भण्डारण सेवाको विवरण नहुँदैमा बजार वा सेवा छैन भन्न मिल्दैन।</p>
+    </section>
     <div className="opp-grid">{leads.map(([title,ne,question,url]) =>
       <Link key={title} className="opp-card-link" href={url}>
         <article className="opp-card">

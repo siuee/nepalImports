@@ -4,7 +4,7 @@ export const dynamic = "force-dynamic";
 export const metadata = {title:"Data sources",alternates:{canonical:"/data-sources"}};
 
 export default async function Sources() {
-  const {markets,sources,yearbook,customs} = await dataStatus();
+  const {markets,sources,yearbook,customs,pilot} = await dataStatus();
   return <main className="section" style={{paddingTop:120}}>
     <h1 className="section-title">Data sources · तथ्याङ्कका स्रोत</h1>
     <p>Market checks are scheduled daily at 05:00 UTC. Actual timing varies. Publication times are unknown.
@@ -15,6 +15,13 @@ export default async function Sources() {
     {customs.map(r => <p key={r.sourceReleaseId} className="district-insight">
       <a href={r.sourceUrl}>FY {r.referencePeriod.labelBS} · {r.referencePeriod.window} (XLSX)</a>
       {" · "}{r.rows} records · {r.verification} · Retrieved {r.retrievedAt}</p>)}
+    <h2>Tanahu evidence · तनहुँ</h2>
+    <section className="evidence-panel">
+      <p><a href="/api/municipalities">NSO 2021/22</a> · {pilot.census.facts} estimates across {pilot.census.localities} municipalities. <a href="/municipalities/40702">View Byas</a></p>
+      <p><a href="/api/climate?station=0817">ERA5 grid</a> · {pilot.climate.days} days · {pilot.climate.referencePeriod.start} to {pilot.climate.referencePeriod.end}</p>
+      <p><a href="/api/soil?point=damauli-public">Public NARC query</a> · model date unavailable · {pilot.model.qualityFlags.join(", ").replaceAll("_"," ")}</p>
+      <p>Global crop references · {pilot.cropReferences} · locally approved rules · {pilot.locallyReviewed} · pending review</p>
+    </section>
     <h2>Historical records</h2>
     <p className="district-insight"><a href={yearbook.sourceUrl}>{yearbook.source}</a> · FY {yearbook.referencePeriod.labelBS}
       {" · "}{yearbook.tradeRows} import rows (Table 11.2) · {yearbook.productionRows} Tanahu crop rows (Table 1.5).
