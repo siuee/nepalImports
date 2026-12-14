@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { NepalMap } from "nepal-district-map";
 import { DISTRICTS } from "@/data/db";
-import { resolveProductSlugFromCropLabel } from "@/lib/catalog";
 import {
   MAP_SHORT_NAMES,
   buildMapData,
@@ -36,7 +35,7 @@ function DistrictLiveWeather({ districtId }) {
   if (state.loading) {
     return (
       <div className="district-weather district-weather-loading">
-        Live weather (Open-Meteo)…
+        Modeled point weather (Open-Meteo)…
       </div>
     );
   }
@@ -50,13 +49,13 @@ function DistrictLiveWeather({ districtId }) {
   const w = state.data;
   return (
     <div className="district-weather">
-      <div className="district-weather-title">Live weather · Open-Meteo</div>
+      <div className="district-weather-title">Modeled point weather · <a href={w.sourceUrl}>Open-Meteo</a></div>
       <div className="district-weather-row">
         <span>{w.temperatureC}°C</span>
         <span>humidity {w.humidity}%</span>
-        <span>rain {w.precipitationMm} mm</span>
+        <span>precipitation {w.precipitationMm} mm</span>
       </div>
-      <div className="district-weather-sub">Updated {w.time} (Asia/Kathmandu)</div>
+      <div className="district-weather-sub">{w.time} (Asia/Kathmandu) · {w.lat}, {w.lon} · Approximate map point only. Local conditions vary.</div>
     </div>
   );
 }
@@ -134,64 +133,12 @@ function MapLensControls({ zoom, onZoomIn, onZoomOut, onReset }) {
   );
 }
 
-const LEGENDS = {
-  opportunity: (
-    <>
-      <div className="legend-item">
-        <div className="legend-dot" style={{ background: "rgba(139,92,246,0.78)" }} />
-        High Opportunity
-      </div>
-      <div className="legend-item">
-        <div className="legend-dot" style={{ background: "rgba(139,92,246,0.38)" }} />
-        Medium
-      </div>
-      <div className="legend-item">
-        <div className="legend-dot" style={{ background: "rgba(139,92,246,0.14)" }} />
-        Lower
-      </div>
-    </>
-  ),
-  import: (
-    <>
-      <div className="legend-item">
-        <div className="legend-dot" style={{ background: "rgba(251,113,133,0.78)" }} />
-        Heavy Importer
-      </div>
-      <div className="legend-item">
-        <div className="legend-dot" style={{ background: "rgba(251,113,133,0.38)" }} />
-        Medium
-      </div>
-      <div className="legend-item">
-        <div className="legend-dot" style={{ background: "rgba(139,92,246,0.16)" }} />
-        Low Import
-      </div>
-    </>
-  ),
-  food: (
-    <>
-      <div className="legend-item">
-        <div className="legend-dot" style={{ background: "rgba(248,113,113,0.62)" }} />
-        Food Deficit
-      </div>
-      <div className="legend-item">
-        <div className="legend-dot" style={{ background: "rgba(251,191,36,0.46)" }} />
-        Partial
-      </div>
-      <div className="legend-item">
-        <div className="legend-dot" style={{ background: "rgba(52,211,153,0.48)" }} />
-        Sufficient
-      </div>
-    </>
-  ),
-};
-
 export function NepalMapSection() {
   const distMap = useMemo(
     () => Object.fromEntries(DISTRICTS.map((d) => [d.id, d])),
     []
   );
 
-  const [mode, setMode] = useState("opportunity");
   const [selectedId, setSelectedId] = useState(null);
   const [zoom, setZoom] = useState(1);
   const [origin, setOrigin] = useState({ x: 0, y: 0 });
@@ -200,7 +147,7 @@ export function NepalMapSection() {
   const skipClickRef = useRef(false);
 
   const selected = selectedId ? distMap[selectedId] : null;
-  const mapData = useMemo(() => buildMapData(mode), [mode]);
+  const mapData = useMemo(() => buildMapData(), []);
   const highlighted = selectedId ? [mapNameFromOurId(selectedId)].filter(Boolean) : [];
 
   const viewW = MAP_VIEW_W / zoom;
@@ -334,35 +281,19 @@ export function NepalMapSection() {
         <div>
           <div className="section-eyebrow">Interactive district map</div>
           <h2 className="section-title">
-            All 77 Districts.
+            District profiles
             <br />
             Click to <span className="italic">Explore.</span>
           </h2>
         </div>
       </div>
-      <div className="map-mode-btns" style={{ marginBottom: 20 }}>
-        <button
-          type="button"
-          className={`map-mode-btn${mode === "opportunity" ? " active" : ""}`}
-          onClick={() => setMode("opportunity")}
-        >
-          Opportunity Score
-        </button>
-        <button
-          type="button"
-          className={`map-mode-btn${mode === "import" ? " active" : ""}`}
-          onClick={() => setMode("import")}
-        >
-          Import Drain
-        </button>
-        <button
-          type="button"
-          className={`map-mode-btn${mode === "food" ? " active" : ""}`}
-          onClick={() => setMode("food")}
-        >
-          Food Security
-        </button>
-      </div>
+      <label>District · <span lang="ne">जिल्ला</span>{" "}
+        <select className="market-place-select" value={selectedId || ""} onChange={e => setSelectedId(e.target.value)}>
+          <option value="">Select district</option>
+          {[...DISTRICTS].sort((a,b) => a.name.localeCompare(b.name)).map(d =>
+            <option key={d.id} value={d.id}>{d.name}</option>)}
+        </select>
+      </label>
       <div className="map-container">
         <div>
           <div className="map-wrapper">
@@ -416,21 +347,13 @@ export function NepalMapSection() {
                 return (
                   <>
                     <div className="tooltip-name">{d.name}</div>
-                    <div className="tooltip-row">
-                      Import <span>Rs.{d.import}Cr</span>
-                    </div>
-                    <div className="tooltip-row">
-                      Top Crop <span>{d.crops[0]}</span>
-                    </div>
-                    <div className="tooltip-row">
-                      Score <span>{d.score}/100</span>
-                    </div>
+                    <div className="tooltip-row">{d.province} Province</div>
                   </>
                 );
               }}
             />
             </div>
-            <div className="map-legend">{LEGENDS[mode]}</div>
+            <div className="map-legend">Map for navigation only · स्थान छनोट</div>
           </div>
         </div>
         <div className={`district-panel${selected ? " active" : ""}`}>
@@ -448,72 +371,22 @@ export function NepalMapSection() {
               >
                 Select a district
                 <br />
-                जिल्ला छान्ुस्
+                जिल्ला छान्नुहोस्
               </div>
             </div>
           ) : (
             <>
               <div className="district-name">{selected.name}</div>
               <div className="district-province">{selected.province} Province · प्रदेश</div>
-              <div className="district-stats-grid">
-                <div className="dst">
-                  <div className="dst-label">Import Bill/yr</div>
-                  <div className="dst-value">Rs.{selected.import} Crore</div>
-                </div>
-                <div className="dst">
-                  <div className="dst-label">Opp. Score</div>
-                  <div className="dst-value">{selected.score}/100</div>
-                </div>
-                <div className="dst">
-                  <div className="dst-label">Food Status</div>
-                  <div className="dst-value" style={{ fontSize: 13, textTransform: "capitalize" }}>
-                    {selected.food}
-                  </div>
-                </div>
-                <div className="dst">
-                  <div className="dst-label">Province</div>
-                  <div className="dst-value" style={{ fontSize: 13 }}>
-                    {selected.province}
-                  </div>
-                </div>
-              </div>
-              <DistrictLiveWeather districtId={selected.id} />
-              <div className="climate-soil">Climate: {selected.climate}</div>
-              <div className="climate-soil">Soil: {selected.soil}</div>
+              <DistrictLiveWeather key={selected.id} districtId={selected.id} />
+              <p className="climate-soil">No verified district yield or field soil results available here.</p>
               <div className="narc-soil-link">
                 <a href="https://soil.narc.gov.np" target="_blank" rel="noopener noreferrer">
                   NARC digital soil maps (pH, OM, types) →
                 </a>
               </div>
-              <div className="crops-list-title">
-                Top products to grow &amp; export ({selected.crops.length} crops)
-              </div>
-              <div>
-                {selected.crops.map((c) => {
-                  const ps = resolveProductSlugFromCropLabel(c);
-                  return ps ? (
-                    <Link key={c} href={`/products/${ps}`} className="crop-tag">
-                      {c}
-                    </Link>
-                  ) : (
-                    <span key={c} className="crop-tag">
-                      {c}
-                    </span>
-                  );
-                })}
-              </div>
-              <div className="district-insight">Insight: {selected.insight}</div>
-              <div className="opp-track-wrap">
-                <div className="opp-track-label">
-                  <span>Opportunity Score — अवसर अंक</span>
-                  <span>{selected.score}/100</span>
-                </div>
-                <div className="opp-track">
-                  <div className="opp-fill" style={{ width: `${selected.score}%` }} />
-                </div>
-              </div>
               <Link href={`/districts/${selected.slug}`} className="view-products-btn">
-                Optional: open full page (bookmark / share) →
+                View district profile →
               </Link>
             </>
           )}

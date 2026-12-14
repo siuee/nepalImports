@@ -14,7 +14,7 @@ export const metadata = {
     template: "%s | कृषि Nepal",
   },
   description:
-    "Programmatic SEO guides for Nepal agriculture: 77 districts, export products, prices, soil, climate, and growing intelligence.",
+    "Explore Nepal’s agricultural trade, district profiles and dated wholesale quotations with source information.",
   openGraph: {
     type: "website",
     locale: "en_US",

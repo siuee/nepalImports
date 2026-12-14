@@ -1,0 +1,24 @@
+import Link from "next/link";
+import { dataStatus } from "@/lib/prices/status.mjs";
+export const dynamic = "force-dynamic";
+export const metadata = {title:"Data sources",alternates:{canonical:"/data-sources"}};
+
+export default async function Sources() {
+  const {markets,sources} = await dataStatus();
+  return <main className="section" style={{paddingTop:120}}>
+    <h1 className="section-title">Data sources · तथ्याङ्कका स्रोत</h1>
+    <p>Market checks are scheduled daily at 05:00 UTC. Actual timing varies. Publication times are unknown.
+      These records describe saved releases. Direct checks without storage do not appear here.</p>
+    <Link className="crop-tag" href="/methodology">Methodology</Link>
+    <Link className="crop-tag" href="/api/data-status">Status JSON</Link>
+    <h2>Wholesale boards · थोक बजार</h2>
+    {markets.map(m => <details key={m.id} className="district-insight">
+      <summary>{m.name} · {m.state.replaceAll("_"," ")} · {m.referenceDate || "No saved date"}</summary>
+      <p>Rows {m.count ?? "unknown"} · Unmapped {m.unmapped ?? "unknown"} · Parser {m.parser || "unknown"}</p>
+      <p>Last attempt {m.lastAttempt || "unknown"} · Last confirmed retrieval {m.lastSuccess || "unknown"}</p>
+      <p>{m.error || ""}</p><a href={m.url}>Open market source →</a>
+    </details>)}
+    <h2>Coverage and references</h2>
+    {sources.map(s => <p className="district-insight" key={s.id}><a href={s.url}>{s.name}</a> · {s.scope} · {s.mode.replaceAll("_"," ")}</p>)}
+  </main>;
+}

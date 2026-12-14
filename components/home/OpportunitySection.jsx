@@ -1,57 +1,23 @@
 import Link from "next/link";
-import { PRODUCTS } from "@/data/db";
+
+const leads = [
+  ["Drying ginger", "अदुवा सुकाउने", "What share of fresh weight meets a buyer’s dried grade? Measure a batch before comparing prices.", "/products/dried-ginger-sutho"],
+  ["Storage", "भण्डारण", "Do growers report losses at harvest? Check seasonal volumes, existing capacity, power and buyer commitments.", "/#market"],
+  ["Local supply", "स्थानीय आपूर्ति", "Can growers supply the required form and grade in the months buyers need it? Ask for dated delivery records.", "/districts/tanahu"]
+];
 
 export function OpportunitySection() {
-  const top = [...PRODUCTS].sort((a, b) => b.opportunity - a.opportunity).slice(0, 9);
-
-  return (
-    <section className="opp-section" id="opportunity">
-      <div className="section-header fade-in-section visible">
-        <div>
-          <div className="section-eyebrow">Investment intelligence</div>
-          <h2 className="section-title">
-            Top Export Opportunities
-            <br />
-            <span className="italic">Ranked by Potential</span>
-          </h2>
-        </div>
-      </div>
-      <div className="opp-grid">
-        {top.map((p, i) => {
-          const factors = [
-            { name: "Global Demand", val: Math.min(p.opportunity + 3, 100) },
-            { name: "Value Gap", val: Math.min(p.multiplier * 0.7, 100) },
-            { name: "Nepal Fit", val: Math.min(p.opportunity + 5, 100) },
-          ];
-          return (
-            <Link key={p.id} href={`/products/${p.slug}`} className="opp-card-link">
-              <article className="opp-card">
-                <div className="opp-rank">{i + 1}</div>
-                <div className="opp-product">{p.name}</div>
-                <div className="opp-nepali">{p.nepali}</div>
-                <div className="opp-score-ring">
-                  <div
-                    className="score-circle"
-                    style={{ ["--pct"]: `${p.opportunity}%` }}
-                  >
-                    <span className="score-num">{p.opportunity}</span>
-                  </div>
-                  <div className="opp-factors">
-                    {factors.map((f) => (
-                      <div key={f.name} className="factor-row">
-                        <span className="factor-name">{f.name}</span>
-                        <div className="factor-mini-bar">
-                          <div className="factor-mini-fill" style={{ width: `${f.val}%` }} />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </article>
-            </Link>
-          );
-        })}
-      </div>
-    </section>
-  );
+  return <section className="opp-section" id="opportunity">
+    <div className="section-eyebrow">Research questions · थप अध्ययन</div>
+    <h2 className="section-title">Opportunities to investigate</h2>
+    <p>These questions need local evidence before any investment decision.</p>
+    <div className="opp-grid">{leads.map(([title,ne,question,url]) =>
+      <Link key={title} className="opp-card-link" href={url}>
+        <article className="opp-card">
+          <div className="opp-product">{title}</div>
+          <div className="opp-nepali" lang="ne">{ne}</div>
+          <p>{question}</p>
+        </article>
+      </Link>)}</div>
+  </section>;
 }

@@ -1,12 +1,14 @@
 {
   "name": "krishi-nepal",
   "private": true,
+  "type": "module",
   "scripts": {
     "prebuild": "node scripts/generate-sitemap.mjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "extract-db": "node scripts/extract-db.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "lint": "node scripts/audit.mjs"
   },
   "dependencies": {
     "@upstash/redis": "^1.37.0",

@@ -1,0 +1,119 @@
+// Synthetic fixtures for parser and storage boundaries only.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { boardDay, parseNprAmount, kathmanduDay } from "../lib/domain/values.mjs";
+import { boards, identify } from "../lib/sources/markets.mjs";
+import { fetchBoard, parseMarket, validateRelease } from "../lib/sources/market.mjs";
+import { acquire } from "../lib/sources/http.mjs";
+import { refreshRoute, runRefresh } from "../lib/ingestion/refresh.mjs";
+import { resolveMarket, priceHandler } from "../lib/prices/resolvePrices.mjs";
+import { snapshotStore } from "../lib/prices/snapshotStore.mjs";
+
+const [kal,amp] = boards;
+function fixture(board,n=10,day="2024-02-29",avg="१२") {
+  const tag = board === kal ? 'id="commodityPriceParticular"' : 'class="cols-5"';
+  return '<h4 class="bottom-head export-title-date">'+day+'</h4><table '+tag+'><thead><tr>'+
+    ["कृषि उपज","ईकाइ","न्यूनतम","अधिकतम","औसत"].map(h => "<th>"+h+"</th>").join("")+
+    "</tr></thead><tbody>"+Array.from({length:n},(_,i) =>
+      "<tr><td>fixture"+i+"</td><td>के.जी.</td><td>रू ०</td><td>२०</td><td>"+avg+"</td></tr>").join("")+"</tbody></table>";
+}
+const parse = (b,...args) => parseMarket(b,fixture(b,...args));
+const memory = () => {
+  let held = false;
+  const map = new Map(), logs = new Map();
+  return {
+    claim:async () => held ? false : held=true,release:async () => {held=false;},
+    read:async b => map.get(b),status:async b => logs.get(b),
+    record:async (b,r) => logs.set(b,r),
+    setSnapshotResult:async (b,v,p) => {
+      if (p?.sourceReleaseId === v.sourceReleaseId) return {ok:true,saved:false};
+      map.set(b,v); return {ok:true,saved:true};
+    },
+  };
+};
+
+test("TR-03 and IN-09 · exact dates, zero and malformed prices", () => {
+  assert.equal(boardDay("वि.सं. मङ्सिर २८, २०८३"),"2026-12-14");
+  assert.equal(boardDay("मिति: मंसिर 27, 2083"),"2026-12-13");
+  assert.equal(kathmanduDay(new Date("2026-12-13T18:15Z")),"2026-12-14");
+  assert.equal(parseNprAmount("रु. ०"),0);
+  assert.equal(parseNprAmount("१,२३,४५६.५०"),123456.5);
+  for (const raw of ["","—",null,"NaN","-1","3x","4.5.6","1,2","USD 1"]) assert.equal(parseNprAmount(raw),null);
+  for (const day of ["2023-02-29","2083-13-01","2083-08-32","", "2023-01-02 2024-01-01"]) assert.throws(() => boardDay(day));
+});
+test("MK-01/02/03/04/06 · no fuzzy matching or assumed units", () => {
+  assert.equal(identify(kal,"Ginger").commodityId,null);
+  assert.equal(identify(kal,"Dried Ginger").commodityId,null);
+  assert.notEqual(identify(amp,"गोलभेंडा ठुलो (नेपाली)").commodityId,identify(amp,"गोलभेंडा ठुलो (भारतीय)").commodityId);
+  assert.equal(parse(amp).quoteStage,"wholesale");
+  assert.equal(parseMarket(kal,fixture(kal).replace("के.जी.","गोटा")).items[0].unit,"piece");
+  for (const bad of ["","crate","अज्ञात"]) assert.throws(() => parseMarket(kal,fixture(kal).replace("के.जी.",bad)));
+  assert.throws(() => parse(kal,10,undefined,"22"));
+  assert.throws(() => parseMarket(kal,fixture(kal).replace("fixture1","fixture0")));
+});
+test("TR-02 · provenance or altered values invalidate even saved releases", () => {
+  const v = parse(kal);
+  assert.throws(() => validateRelease(kal,{...v,sourceUrl:null}));
+  assert.throws(() => validateRelease(amp,v));
+  v.items[0].average = 14;
+  assert.throws(() => validateRelease(kal,v));
+});
+test("IN-01/02/03 · replay, corrections, failure and last good", async () => {
+  const store = memory();
+  const run = fetcher => runRefresh({store,targets:[kal],fetcher});
+  const a = parse(kal);
+  assert.equal((await run(() => a)).savedSnapshots,1);
+  assert.equal((await run(() => parse(kal))).unchanged,1);
+  const revised = parse(kal,10,undefined,"13");
+  assert.notEqual(a.sourceReleaseId,revised.sourceReleaseId);
+  assert.equal((await run(() => revised)).savedSnapshots,1);
+  for (const fetcher of [() => parse(kal,0),() => parse(kal,5),() => parse(kal,10,"2023-02-01"),
+    () => parseMarket(kal,fixture(kal).replace("औसत","surprise")),() => {throw Error("private diagnostic");}]) {
+    const runResult = await run(fetcher);
+    assert.equal(runResult.status,"failed");
+    assert.doesNotMatch(JSON.stringify(runResult),/private/);
+    const cached = await resolveMarket(kal,store);
+    assert.equal(cached.sourceReleaseId,revised.sourceReleaseId);
+    assert.equal(cached.fetchedAt,revised.fetchedAt);
+    assert.equal(cached.degraded,true);
+    assert.equal(cached.freshness,"stale");
+  }
+});
+test("IN-04/05/06 · acknowledgement, partial failure and overlapping runs",async () => {
+  const store = memory();
+  const run = () => runRefresh({store,targets:[kal,amp],fetcher:b => parse(b),gapMs:0});
+  const [a,b] = await Promise.all([run(),run()]);
+  assert.equal(a.status,"success"); assert.equal(b.status,"busy");
+  const original = store.setSnapshotResult;
+  store.setSnapshotResult = (...args) => args[0] === kal ? {ok:false} : original(...args);
+  assert.equal((await run()).status,"partial");
+  store.setSnapshotResult = async () => ({ok:false});
+  const failed = await run();
+  assert.equal(failed.savedSnapshots,0); assert.equal(failed.ok,false);
+  for (const result of [null,0,"lost_lease","conflict","replay"]) {
+    const s = snapshotStore({eval:async () => result});
+    assert.equal((await s.setSnapshotResult(kal,parse(kal),null,"id")).ok,false);
+  }
+});
+test("IN-07 · missing auth, invalid query and missing store",async () => {
+  assert.equal((await refreshRoute(new Request("https://example.org"))).status,401);
+  assert.equal((await priceHandler()(new Request("https://example.org?source=ampis&market=invalid"))).status,400);
+  assert.equal((await runRefresh({store:null})).ok,false);
+  assert.equal((await resolveMarket(kal,memory())).fetchedAt,null);
+});
+test("SEC-01/02 · allowlist, size, redirect, type, markup and board transport",async () => {
+  let calls=0;
+  const transport=async (url,opts) => {
+    calls++;
+    assert.equal(opts.redirect,"error");
+    return new Response(fixture(amp),{headers:{"content-type":"text/html"}});
+  };
+  assert.equal((await fetchBoard(amp,transport)).count,10);
+  await assert.rejects(acquire("https://ampis.gov.np.invalid/",{transport}));
+  assert.equal(calls,1);
+  for (const response of [new Response("oops"),Response.redirect("https://example.org"),
+    new Response("abc",{headers:{"content-type":"text/html","content-length":"3000000"}})]) {
+    await assert.rejects(acquire(kal.sourceUrl,{transport:async () => response}));
+  }
+  assert.throws(() => parseMarket(kal,fixture(kal).replace("fixture0","&lt;script&gt;")));
+});

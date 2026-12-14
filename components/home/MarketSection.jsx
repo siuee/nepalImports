@@ -17,7 +17,7 @@ const PLACES = [
 
 /** Shown when a place has no rows (scrape/API failure or empty official table). */
 const OFFICIAL_DATA_UNAVAILABLE =
-  "The Nepal government website is not working to provide data currently. Please try again later.";
+  "No validated quotes available for this market. पुष्टि भएको मूल्य उपलब्ध छैन।";
 
 /**
  * Isolated filter/search/grid state. Remounted via `key` when place or loaded payload changes
@@ -78,6 +78,7 @@ function MarketPricesListing({ data, err, placeLabel, officialHref }) {
     <>
       <input
         className="market-search"
+        aria-label="Search market quotations"
         placeholder="Search English or Nepali…"
         value={q}
         onChange={(e) => setQ(e.target.value)}
@@ -100,7 +101,7 @@ function MarketPricesListing({ data, err, placeLabel, officialHref }) {
         ))}
       </div>
       <div className="results-count">
-        Showing <span>{filtered.length}</span> of {items.length || "—"} items · {placeLabel}
+        {items.length ? `Showing ${filtered.length} of ${items.length} items` : "Market"} · {placeLabel}
       </div>
       {!items.length && !err ? (
         <div className="market-skeleton-grid" aria-hidden>
@@ -209,19 +210,19 @@ export function MarketSection() {
       <div className="market-header">
         <div className="market-title-block fade-in-section visible">
           <div className="live-badge">
-            <span className="live-pulse" />
-            Live market prices — प्रत्यक्ष बजार मूल्य
+
+            Wholesale board · थोक मूल्य
           </div>
           <h2 className="section-title market-title-with-select">
             <span className="market-title-lines">
-              Today&apos;s wholesale prices
+              Market quotations
               <br />
               <span className="italic">{placeLabel}</span>
             </span>
             <select
               className="market-place-select"
               value={placeId}
-              onChange={(e) => setPlaceId(e.target.value)}
+              onChange={(e) => { setData(null); setErr(null); setPlaceId(e.target.value); }}
               aria-label="Select market or region"
             >
               {PLACES.map((p) => (
@@ -245,7 +246,7 @@ export function MarketSection() {
                 {data.dateNepali ? (
                   <>
                     {" · "}
-                    Latest: {data.dateNepali}
+                    Board date {data.dateNepali}
                   </>
                 ) : null}
                 {" · "}
@@ -253,23 +254,24 @@ export function MarketSection() {
                   {data.source}
                 </a>
                 {" · "}
-                Fetched {new Date(data.fetchedAt).toLocaleString("en-NP", { timeZone: "Asia/Kathmandu" })}
+                {data.referenceDate} · {data.freshness} · validated · {data.degraded ? "refresh failed · " : ""}Retrieved {new Date(data.fetchedAt).toLocaleString("en-NP", { timeZone: "Asia/Kathmandu" })}
                 {data.fromCache ? (
                   <>
                     {" · "}
                     <span className="market-cache-note" title={data.liveErrorMessage || undefined}>
-                      Saved copy (official site did not respond)
+                      Saved release
                     </span>
                   </>
                 ) : null}
               </>
             ) : (
-              <>Loading latest official prices…</>
+              <>Checking market records…</>
             )}
           </div>
         </div>
       </div>
 
+      <p>Wholesale quotations only. Farmers may receive a different price. <span lang="ne">थोक मूल्य र किसानले पाउने मूल्य फरक हुन सक्छ।</span></p>
       <MarketPricesListing
         key={listingKey(placeId, data)}
         data={data}

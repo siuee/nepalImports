@@ -8,23 +8,23 @@ export function SiteFooter() {
           कृषि<span>Nepal</span>
         </div>
         <div className="footer-desc">
-          Nepal&apos;s agricultural intelligence platform. Real data. Real opportunities.
-          Programmatic guides for every district and export product.
+          Explore national trade, local research questions and wholesale market evidence.
         </div>
       </div>
       <div>
         <div className="footer-col-title">Explore</div>
         <div className="footer-links">
-          <Link href="/#map">77 District Map</Link>
+          <Link href="/#map">District Map</Link>
           <Link href="/#products">Products Database</Link>
           <Link href="/#market">Kalimati Prices</Link>
         </div>
       </div>
       <div>
-        <div className="footer-col-title">SEO Index</div>
+        <div className="footer-col-title">Evidence</div>
         <div className="footer-links">
           <Link href="/sitemap.xml">Sitemap</Link>
-          <Link href="/robots.txt">Robots</Link>
+          <Link href="/methodology">Methodology</Link>
+          <Link href="/data-sources">Source status</Link>
         </div>
       </div>
       <div>
@@ -40,7 +40,7 @@ export function SiteFooter() {
       </div>
       <div className="footer-bottom">
         <span>© {new Date().getFullYear()} कृषि Nepal Intelligence Platform</span>
-        <span>Static pages generated for programmatic SEO</span>
+        <span><a href="https://github.com/siuee/nepalImports/issues/new">Report a correction</a></span>
       </div>
     </footer>
   );
