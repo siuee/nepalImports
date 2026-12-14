@@ -215,3 +215,23 @@ test("MK-05 · sparse history, exact units, no repeated days or stale aliases",a
   assert.equal((await history(new Request(req.url+"&unit=kg"),null)).status,400);
   assert.equal((await (await history(req,{history:async()=>rows})).json()).observedDays,29);
 });
+
+import {compareQuotes} from "../lib/analytics/quotes.mjs";
+test("MK-06 · match only same date, exact label, unique variant, unit and separate market",()=>{
+  const a=parseMarket(amp,fixture(amp).replace("fixture0","बन्दा (लोकल)"));
+  const b=parseMarket(boards[5],fixture(boards[5],10,"2024-02-29","10").replace("fixture0","बन्दा (लोकल)"));
+  assert.equal(compareQuotes(a,b)[0].difference,2);
+  assert.deepEqual(compareQuotes(a,a),[]);
+  for (const fields of [{unit:"piece"},{commodity:"बन्दा (तराई)"},{average:100},{catalogMatch:false}]) {
+    assert.deepEqual(compareQuotes(a,{...b,items:[{...b.items[0],...fields}]}),[]);
+  }
+  assert.deepEqual(compareQuotes(a,{...b,items:[...b.items,b.items[0]]}),[]);
+  assert.deepEqual(compareQuotes(a,{...b,referenceDate:"2024-02-27"}),[]);
+  assert.equal(identify(amp,"बन्दा (लोकल)","piece").catalogMatch,false);
+  assert.equal(identify(boards[6],"बन्दा (लोकल)","kg").catalogMatch,false);
+  const archived=structuredClone(a);
+  delete archived.aliasVersion;
+  Object.assign(archived.items[0],identify(amp,"बन्दा (लोकल)","kg",1));
+  archived.unmapped++;
+  assert.equal(validateRelease(amp,archived).items[0].catalogMatch,false);
+});

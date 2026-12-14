@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import {MarketComparison} from "../MarketComparison";
 import {History} from "../History";
 import ampisMarkets from "@/data/ampisMarkets.json";
 import { buildCategoryTabs, formatTabLabel, normalizeCategoryId } from "@/lib/live/commodityCategory";
@@ -273,7 +274,10 @@ export function MarketSection() {
       </div>
 
       <p>Wholesale quotations only. Farmers may receive a different price. <span lang="ne">थोक मूल्य र किसानले पाउने मूल्य फरक हुन सक्छ।</span></p>
-      {data?.items?.length > 0 && !userFacingError && <History key={listingKey(placeId,data)} board={data} />}
+      {data?.items?.length > 0 && !userFacingError && <div key={listingKey(placeId,data)}>
+        <p>Exact label matches · {data.count-data.unmapped} / {data.count} · unmatched labels stay separate.</p>
+        <History board={data}/><MarketComparison board={data}/>
+      </div>}
       <MarketPricesListing
         key={listingKey(placeId, data)}
         data={data}

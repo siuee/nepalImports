@@ -32,7 +32,7 @@ export function History({board}) {
     <div aria-live="polite">{busy ? "Checking…" : report?.error ? "Archive unavailable · अभिलेख उपलब्ध छैन।" :
       report && <><p>{report.observedDays} of {report.calendarDays} days with this quote. Missing dates remain blank.</p>
       <p>{report.covered ? "Median daily average NPR "+report.statistics.median+" / "+report.unit+
-        " · range "+report.statistics.low+"–"+report.statistics.high :
+        " · range "+report.statistics.low+"–"+report.statistics.high+" · 25th percentile "+report.lowerQuartile+" (nearest rank)" :
         "Fewer than 15 days. Too few for a monthly summary. मासिक सारांशका लागि तथ्याङ्क अपुग छ।"}</p>
       {report.data.map(r=><p key={r.referenceDate}>{r.referenceDate} · {r.commodity} · NPR {r.average}/{report.unit} · <a className="source-link" href={report.sources[0]}>{r.sourceLocator}</a></p>)}
       <p>No seasonal pattern or farm income can be inferred. <a className="source-link" href="/methodology">How this works</a></p></>}
