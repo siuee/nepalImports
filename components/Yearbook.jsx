@@ -1,5 +1,7 @@
 import { PhysicalScenario } from "./PhysicalScenario";
-import { yearbook,trade,production } from "@/lib/sources/yearbook.mjs";
+import { yearbook,trade } from "@/lib/sources/yearbook.mjs";
+
+import { production } from "@/lib/sources/production.mjs";
 
 const number = n => n.toLocaleString("en-US");
 function Citation({table}) {
@@ -34,20 +36,32 @@ export function TradeTable() {
 }
 
 export function TanahuProduction() {
+  const periods=[...new Set(production.map(r=>r.fiscalYear))];
   return <>
-    <Citation table="1.5 · TANAHU" />
-    <div className="district-stats-grid">{production.map(r =>
-      <div className="dst" key={r.cropId}>
-        <h2>{r.name} · <span lang="ne">{r.nepali}</span></h2>
-        <p>Reported area · {number(r.area)} ha</p>
-        <p>Production · {number(r.production)} t</p>
-        <p>Published yield · {r.publishedYield.toFixed(2)} t/ha</p>
-      </div>)}</div>
-    <p className="district-insight">For each crop, district production sums to one tonne more than the Gandaki subtotal.
-      The reason is unknown. The report labels area without specifying harvested area.
-      These district figures cannot establish Byas output or field suitability.</p>
+    <p>Historical ministry figures checked against the printed yield. Crop groups cover the district. They do not predict a field’s harvest.</p>
     <p lang="ne">यी पुराना तथ्याङ्क तनहुँ जिल्लाभरिका हुन्। यिनबाट व्यास नगरपालिकाको उत्पादन वा तपाईंको खेतको उब्जनी तय गर्न सकिँदैन।</p>
+    {periods.map(period=>{
+      const rows=production.filter(r=>r.fiscalYear===period);
+      const {labelBS,labelAD}=rows[0].referencePeriod;
+      return <details key={period} className="evidence-panel" open={period===periods[0]}>
+        <summary>FY {labelBS} BS ({labelAD}) · {rows.length} crop groups · बाली समूह</summary>
+        <div className="scroll" tabIndex={0}>
+          <table className="evidence-table"><caption>Tanahu · तनहुँ · Statistical Information on Nepalese Agriculture {labelBS}</caption>
+            <thead><tr>{["Crop · बाली","Area · क्षेत्रफल (ha)","Production · उत्पादन (t)","Yield · उत्पादकत्व (t/ha)","Source · तालिका"].map(h=><th key={h} scope="col">{h}</th>)}</tr></thead>
+            <tbody>{rows.map(r=><tr key={r.cropId}>
+              <th scope="row">{r.name} · <span lang="ne">{r.nepali}</span></th>
+              <td>{number(r.area)}{r.totalArea!=null && <>* / {number(r.totalArea)} total</>}</td>
+              <td>{number(r.production)}</td><td>{r.publishedYield.toFixed(2)}</td>
+              <td><a href={r.sourceUrl+"#page="+r.page}>{r.table} · PDF {r.page}</a></td>
+            </tr>)}</tbody>
+          </table>
+        </div>
+        <a href={"/api/production?geoId=district:tanahu&fiscalYear="+period}>Source fields · JSON</a>
+      </details>;
+    })}
+    <p>* Productive hectares / total hectares. Other area definitions are unspecified. Yields use the first area shown. Do not add these rows to estimate farmland.</p>
+    <p lang="ne">* उत्पादन दिने क्षेत्रफल / कुल क्षेत्रफल। सबै क्षेत्रफल जोडेर जिल्लाको खेतीयोग्य जमिन निकाल्न मिल्दैन।</p>
+    <p>In FY 2080/81 the district sum exceeds Gandaki’s published subtotal by one tonne each for maize and wheat. Cause unknown. Barley failed the yield check in both reports.</p>
     <PhysicalScenario />
-    <a className="crop-tag" href="/api/production?geoId=district:tanahu">View source fields</a>
   </>;
 }
