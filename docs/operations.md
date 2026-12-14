@@ -1,0 +1,23 @@
+# Operations and recovery
+
+## Local setup
+
+Use Node 24 with npm. Run `npm ci`, `npm run lint`, `npm test`, `npm run build` and `npm run smoke`. Use `npm run dev` for interactive development. For an isolated staging deployment set separate UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN and a high-entropy server-only CRON_SECRET. NEXT_PUBLIC_SITE_URL is public and controls canonical links and sitemap. Never put credentials into URLs, browser JS, logs or Git.
+
+## Scheduled refresh
+
+The Vercel configuration requests 05:00 UTC once daily (10:45 Nepal time). This provisional later slot follows an empty early board check. It is not a measured publication SLA. [Vercel scheduling limits](https://vercel.com/docs/cron-jobs/usage-and-pricing) depend on plan. Check actual account limits before promotion. No new paid infrastructure enabled.
+
+- Supply Authorization Bearer from the secret manager to GET /api/cron/refresh-prices on a permitted environment. For a selective retry append ?market=kalimati or a known AMPIS market UUID from /api/data-status. No query parameter can override a host.
+- One Redis lease expires after 130 seconds, longer than the function budget of 120 seconds. The job stops starting work after 95 seconds. Per board allow 6.5 seconds for network responses and 2 MiB per response. One AMPIS GET per selected market, one Kalimati GET and at most one date POST. No automatic hammering on 429. Inspect Retry-After and provider terms before manual retries.
+- Interpret 401 as missing or bad secret, 409 as concurrent owner, 400 as invalid market, 503 as total failure, 207 as mixed results and 200 as confirmed success including unchanged releases. Inspect savedSnapshots and unchanged separately. Check source date even on success.
+- Read structured market_refresh logs and /api/data-status. Investigate missing runs, stale dates, unexpected counts, unresolved duplicates, repeated timeouts or write errors. If a status write failed, inspect the current release before replay. Do not clear the lock manually. An interrupted worker is safe to retry after expiry. Scheduled delivery, automatic alert forwarding and catch-up are unverified.
+- Old prices:v1 keys remain untouched. They are not eligible for automatic migration. Prime v2 in isolated staging and verify data before promoting a deployment. Never restore synthetic writers or use an unavailable release as zero. Confirm the Upstash plan supports Lua and MSET, response sizes and retention. Version keys grow with changes and have no automatic expiry. Monitor storage and cost before enabling ongoing archival.
+
+## Offline worker
+
+Set ARCHIVE_PATH to an absolute persistent SQLite path outside the repository. Run `npm run ingest -- init`. Use `npm run ingest -- markets kalimati`, a specific AMPIS UUID, or `npm run ingest -- markets` for a bounded full pass after access approval. Use `npm run ingest -- customs` to stage links from configured fiscal pages. Discovery does not fetch workbooks. Inspect discoveries and runs. Review interrupted running entries against accepted_days before retry. This worker has no scheduler attached and is not part of Vercel cron. Do not run both jobs against the same providers without budgeting requests.
+
+Before migrating, use the SQLite online backup API or stop the worker and copy the closed database. Restore to a new path first. Verify PRAGMA integrity_check and foreign_key_check, counts, day pointers and sample releases. Switch ARCHIVE_PATH only after those checks pass. Migration 001 is additive. Restore the prior backup or apply a reviewed forward fix for incompatible changes. Never delete history as a rollback. For a cache incident restore from a provider backup into an isolated namespace and validate against release hashes. That hosted procedure has not been rehearsed.
+
+Review a schema change against actual public source cells before adjusting acceptance thresholds. Do not treat a short response or a reappearing old digest as a correction. New editions or changed layouts require parser review. Archive only permitted content and retain hashes and row locators.

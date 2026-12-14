@@ -1,0 +1,20 @@
+# Data dictionary and bilingual terminology
+
+| Field or concept | Definition |
+| --- | --- |
+| sourceId, sourceReleaseId, sourceLocator | Registry publisher, immutable version identifier, exact sheet/table/row or JSON field path |
+| referenceDate / referencePeriod | Actual board day in Gregorian ISO or original fiscal-year labels. Historical is a reference period, not a retrieval timestamp |
+| publishedAt, retrievedAt / fetchedAt, retrievedOn | Known publication time, UTC fetch instant, or day precision for a manual source check. Unknown is null |
+| verification | Validated for documented checks, pending where interpretation or access is incomplete. Rejections never feed the UI |
+| availability | Available for current query or unavailable. Suppressed and inapplicable values must stay out of aggregation |
+| evidenceType | official_report, official_observation or modeled_estimate. Scenarios are separate user calculations |
+| district:tanahu, country:NPL | Stable internal district slug and country identifier. No official municipal mapping or boundary version implied |
+| commodityId, hsCode | Form-specific identifier and original string code. Unrecognized labels keep null ID. Unknown HS edition disallows crosswalks |
+| quoteStage, currency, rawUnit | Named wholesale market, NPR and unchanged board unit. min/avg/max belong to a single board row |
+| paddy / rice | धान / चामल. Separate forms |
+| ginger / dried ginger | अदुवा / सुन्ठो. Recovery depends on the actual batch |
+| wholesale / farm-gate | थोक मूल्य / किसानले उत्पादनस्थलमा पाउने मूल्य |
+| production / yield | उत्पादन / प्रतिहेक्टर उत्पादन. t is metric tonnes, ha is hectares |
+| soil test / estimate | माटो परीक्षण / अनुमान. pH has no mass unit. % and kg/ha are different measurement bases |
+
+English and Nepali wording is draft editorial copy pending agricultural review. Source spellings remain visible on market rows.
