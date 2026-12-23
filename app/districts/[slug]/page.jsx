@@ -23,6 +23,7 @@ export async function generateMetadata({ params }) {
       title,
       description,
       type: "article",
+      images: ["/opengraph-image"],
     },
     alternates: {
       canonical: `/districts/${slug}`,
@@ -52,7 +53,7 @@ export default async function DistrictPage({ params }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <div className="district-name">{d.name}</div>
+      <h1 className="district-name">{`${d.name} Agriculture Profile`}</h1>
       <div className="district-province">
         {d.province} Province · Opportunity score {d.score}/100
       </div>
@@ -75,9 +76,9 @@ export default async function DistrictPage({ params }) {
       <div className="district-insight" style={{ marginTop: 20 }}>
         {d.insight}
       </div>
-      <div className="crops-list-title" style={{ marginTop: 28 }}>
+      <h2 className="crops-list-title" style={{ marginTop: 28 }}>
         Crops &amp; products linked to this district
-      </div>
+      </h2>
       <div>
         {d.crops.map((c) => {
           const ps = resolveProductSlugFromCropLabel(c);

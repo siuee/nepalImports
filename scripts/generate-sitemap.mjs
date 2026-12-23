@@ -17,8 +17,6 @@ function xmlEscape(s) {
 
 const { DISTRICTS, PRODUCTS } = await import(pathToFileURL(join(root, "data/db.js")).href);
 
-const lastmod = new Date().toISOString().split("T")[0];
-
 const entries = [
   { loc: `${siteUrl}/`, changefreq: "daily", priority: "1.0" },
   ...PRODUCTS.map((p) => ({
@@ -37,7 +35,6 @@ const body = entries
   .map(
     (u) => `  <url>
     <loc>${xmlEscape(u.loc)}</loc>
-    <lastmod>${lastmod}</lastmod>
     <changefreq>${u.changefreq}</changefreq>
     <priority>${u.priority}</priority>
   </url>`
