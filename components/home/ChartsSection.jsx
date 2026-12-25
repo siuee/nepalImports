@@ -377,7 +377,7 @@ export function ChartsSection() {
             from TEPC&apos;s Nepal Foreign Trade Statistics workbook. The import share ladder uses the same TEPC import
             commodity table. Live official feeds on this page: Kalimati (wholesale), NRB (forex), Open-Meteo
             (weather), and NARC (soil portal). For machine-readable global trade series, wire{" "}
-            <a href="https://comtradeapi.un.org" target="_blank" rel="noopener noreferrer">
+            <a href="https://comtradeplus.un.org" target="_blank" rel="noopener noreferrer">
               UN Comtrade
             </a>{" "}
             or{" "}

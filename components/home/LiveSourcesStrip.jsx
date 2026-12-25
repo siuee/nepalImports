@@ -47,8 +47,8 @@ export function LiveSourcesStrip() {
               ? `Board date: ${pulse.forex.publishedDate}`
               : "—"}
           </p>
-          <a className="live-card-link" href="https://www.nrb.org.np/api/forex/" target="_blank" rel="noopener noreferrer">
-            nrb.org.np/api/forex →
+          <a className="live-card-link" href="https://www.nrb.org.np/forex/" target="_blank" rel="noopener noreferrer">
+            nrb.org.np/forex →
           </a>
         </article>
 

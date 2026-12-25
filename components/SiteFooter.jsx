@@ -9,19 +9,20 @@ export function SiteFooter() {
         </div>
         <div className="footer-desc">
           Nepal&apos;s agricultural intelligence platform. Real data. Real opportunities.
-          Programmatic guides for every district and export product.
+          Guides for every district and export product.
         </div>
       </div>
       <div>
         <div className="footer-col-title">Explore</div>
         <div className="footer-links">
           <Link href="/#map">77 District Map</Link>
+          <Link href="/#districts">All Districts</Link>
           <Link href="/#products">Products Database</Link>
           <Link href="/#market">Kalimati Prices</Link>
         </div>
       </div>
       <div>
-        <div className="footer-col-title">SEO Index</div>
+        <div className="footer-col-title">Site</div>
         <div className="footer-links">
           <Link href="/sitemap.xml">Sitemap</Link>
           <Link href="/robots.txt">Robots</Link>
@@ -40,7 +41,9 @@ export function SiteFooter() {
       </div>
       <div className="footer-bottom">
         <span>© {new Date().getFullYear()} कृषि Nepal Intelligence Platform</span>
-        <span>Static pages generated for programmatic SEO</span>
+        <span>
+          Built by <a href="https://portfolio-tan-three-15.vercel.app/">Sudip Koirala</a>
+        </span>
       </div>
     </footer>
   );
