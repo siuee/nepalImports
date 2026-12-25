@@ -41,6 +41,9 @@ export function SiteFooter() {
       </div>
       <div className="footer-bottom">
         <span>© {new Date().getFullYear()} कृषि Nepal Intelligence Platform</span>
+        <span>
+          Built by <a href="https://portfolio-tan-three-15.vercel.app/">Sudip Koirala</a>
+        </span>
       </div>
     </footer>
   );
