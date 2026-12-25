@@ -316,7 +316,7 @@ export function NepalImportsAnalytics() {
               <span className="nepal-imports-source-prefix">Official source:</span>
               {meta.statisticsUrl ? (
                 <a href={meta.statisticsUrl} target="_blank" rel="noopener noreferrer">
-                  Nepal foreign trade statistics (TEPC · xlsx)
+                  Nepal foreign trade statistics (TEPC)
                 </a>
               ) : null}
               <span className="nepal-imports-dot" aria-hidden>
